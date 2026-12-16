@@ -1,0 +1,20 @@
+{
+  "sample_id": "S02_wall_appearance",
+  "benchmark": "GW3633 (Anonymized Public Sample)",
+  "category": "Wall Exposure / Restoration (T1 absent -> T2 visible)",
+  "change_type": "appearance",
+  "size": [
+    512,
+    512
+  ],
+  "nominal_gsd_m": 0.26,
+  "label_encoding": {
+    "0": "background",
+    "127": "foreground",
+    "255": "ignore_nodata"
+  },
+  "changed_pixels": 3181,
+  "valid_pixels": 262144,
+  "change_pct": 1.213,
+  "georeference": "stripped (zero coordinates)"
+}

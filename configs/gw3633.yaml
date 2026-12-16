@@ -1,0 +1,42 @@
+# WallTopoCD primary configuration on GW3633 (3,633 co-registered Ming Great Wall pairs)
+dataset:
+  name: GW3633
+  gt_mode: gw3633
+  input_size: 512
+  train_pairs: 2906
+  test_pairs: 727
+  use_ab_labels: true
+
+model:
+  backbone_type: dinov3_sat
+  unfreeze_last_n: 6
+  tap_layers: [6, 12, 18, 24]
+  bsd_radius: 2
+  bsd_null_token: true
+  aopf_four_axis: true
+  aopf_orientation_prior: true
+  tsff_parallel: true
+
+training:
+  epochs: 30
+  micro_batch: 2
+  effective_batch_size: 16
+  optimizer: AdamW
+  lr_backbone: 3.0e-5
+  lr_head: 3.0e-4
+  weight_decay: 1.0e-4
+  scheduler: cosine
+  ema_decay: 0.996
+  micro_shift_px: 2.5
+  eval_threshold: 0.5
+
+loss:
+  pos_weight: 6.0
+  wall_hard_weight: 1.8
+  border_weight: 1.5
+  cldice_weight: 0.08
+  cldice_iters: 3
+  lambda_ds: 0.25
+  lambda_w: 0.35
+  lambda_dir: 0.30
+  lambda_ori: 0.15

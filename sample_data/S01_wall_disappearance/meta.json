@@ -1,0 +1,20 @@
+{
+  "sample_id": "S01_wall_disappearance",
+  "benchmark": "GW3633 (Anonymized Public Sample)",
+  "category": "Wall Disappearance (T1 intact -> T2 loss)",
+  "change_type": "disappearance",
+  "size": [
+    512,
+    512
+  ],
+  "nominal_gsd_m": 0.26,
+  "label_encoding": {
+    "0": "background",
+    "127": "foreground",
+    "255": "ignore_nodata"
+  },
+  "changed_pixels": 3102,
+  "valid_pixels": 262089,
+  "change_pct": 1.184,
+  "georeference": "stripped (zero coordinates)"
+}

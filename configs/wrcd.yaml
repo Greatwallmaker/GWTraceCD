@@ -1,0 +1,31 @@
+# WallTopoCD configuration on WRCD (Wuhan Road Change Detection public benchmark)
+dataset:
+  name: WRCD
+  gt_mode: binary255
+  input_size: 512
+  train_pairs: 980
+  test_pairs: 980
+  use_ab_labels: true
+
+model:
+  backbone_type: dinov3_sat
+  unfreeze_last_n: 6
+  tap_layers: [6, 12, 18, 24]
+  bsd_radius: 2
+  bsd_null_token: true
+  aopf_four_axis: true
+  aopf_orientation_prior: true
+  tsff_parallel: true
+
+training:
+  epochs: 30
+  micro_batch: 2
+  effective_batch_size: 16
+  optimizer: AdamW
+  lr_backbone: 3.0e-5
+  lr_head: 3.0e-4
+  weight_decay: 1.0e-4
+  scheduler: cosine
+  ema_decay: 0.996
+  micro_shift_px: 2.0
+  eval_threshold: 0.5

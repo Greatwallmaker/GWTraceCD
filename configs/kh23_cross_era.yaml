@@ -1,0 +1,21 @@
+# WallTopoCD cross-era fine-tuning & evaluation on KH23 (1972-1974 KH-9 -> modern RGB)
+dataset:
+  name: KH23
+  train_corridors: 9   # KH-Train9 (52 change segments, 3.94 km)
+  eval_corridors: 14   # KH-Eval14 (46 change segments, 7.27 km)
+  physical_scale: 0.5  # ~0.52 m/px (BSD coarse shift window +/-8.3 m)
+
+fine_tuning:
+  epochs: 12
+  pos_weight: 10.0
+  epoch_sampling:
+    kh_train9_ratio: 0.60
+    gw3633_cross_sensor_aug_ratio: 0.40
+
+inference:
+  window_size: 512
+  stride: 256
+  views: [Direct, Pan, Dual-View]
+  eval_threshold: 0.15
+  high_precision_threshold: 0.25
+  screening_tolerance_m: 10.0
