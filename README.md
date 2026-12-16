@@ -4,7 +4,8 @@
 
 [![PyTorch](https://img.shields.io/badge/PyTorch-%3E%3D2.2-EE4C2C.svg)](https://pytorch.org/)
 [![Code License: MIT](https://img.shields.io/badge/Code%20License-MIT-green.svg)](LICENSE)
-[![Dataset: Hugging Face Gated](https://img.shields.io/badge/Dataset-HF%20Gated%20Access-yellow.svg)](docs/DATA_USE_AGREEMENT.md)
+[![Dataset: Hugging Face Gated](https://img.shields.io/badge/Dataset-HF%20Gated%20Access-yellow.svg)](https://huggingface.co/datasets/TanWeiJie123/GW3633-KH23)
+[![DOI](https://img.shields.io/badge/DOI-10.57967%2Fhf%2F12488-blue.svg)](https://doi.org/10.57967/hf/12488)
 [![Data License: CC BY-NC-SA 4.0](https://img.shields.io/badge/Data%20License-CC%20BY--NC--SA%204.0-blue.svg)](docs/DATA_USE_AGREEMENT.md)
 
 Official PyTorch implementation, unified evaluation suite, cross-era 1970s KH-9 screening pipeline, and benchmark documentation for **WallTopoCD**, **GW3633**, and **KH23**.
@@ -18,7 +19,7 @@ Official PyTorch implementation, unified evaluation suite, cross-era 1970s KH-9 
 ## News
 
 - **[2026-12]** Released the complete PyTorch codebase of **WallTopoCD** (dual-stream DINOv3 ViT-L/16 + high-resolution convolutional detail pyramid, single-date wall & tangent priors, null-state **BSD**, four-axis **AOPF**, parallel **TSFF**, Topology-Aware Loss **TAL**, unified 4-family linear evaluation, and 50-year **KH23** cross-era fine-tuning & Dual-View screening pipeline, plus 3 anonymized GW3633 sample pairs for zero-download smoke verification).
-- **[2026-12]** Prepared the standardized **GW3633 & KH23 (v1.0)** benchmark archives under **Hugging Face Gated Access (Manual Approval)** (`CC BY-NC-SA 4.0` + Bilingual Data Use Agreement; see [docs/DATASET_CARD.md](docs/DATASET_CARD.md) and [docs/DATA_USE_AGREEMENT.md](docs/DATA_USE_AGREEMENT.md)). The live Hugging Face portal URL and permanent DataCite DOI will be linked here immediately after final upload approval.
+- **[2026-12]** Published the standardized **GW3633 & KH23 (v1.0)** benchmark archives on **Hugging Face Gated Access (Manual Approval)** at <https://huggingface.co/datasets/TanWeiJie123/GW3633-KH23> (DOI: [`10.57967/hf/12488`](https://doi.org/10.57967/hf/12488); `CC BY-NC-SA 4.0` + Bilingual Data Use Agreement; see [docs/DATASET_CARD.md](docs/DATASET_CARD.md) and [docs/DATA_USE_AGREEMENT.md](docs/DATA_USE_AGREEMENT.md)).
 - **[Upcoming]** Pretrained WallTopoCD checkpoints and formal paper BibTeX will be linked here upon manuscript publication.
 
 ---
@@ -211,9 +212,39 @@ python tools/infer_full_scene.py --help
 
 To safeguard sensitive cultural heritage locations while supporting reproducible academic research, the complete **GW3633 & KH23 (v1.0)** archives (modular split `.zip` archives with SHA-256 verification and `verify_dataset.py`) are distributed via **Hugging Face Gated Access (Manual Approval)** under `CC BY-NC-SA 4.0` and our bilingual Data Use Agreement:
 
+- **Hugging Face Gated Dataset Portal:** <https://huggingface.co/datasets/TanWeiJie123/GW3633-KH23>
+- **Permanent DataCite DOI:** [`10.57967/hf/12488`](https://doi.org/10.57967/hf/12488)
 - **Dataset Specification:** [docs/DATASET_CARD.md](docs/DATASET_CARD.md)
 - **Bilingual Data Use Agreement & Access Guide (中英双语使用协议及申请指南):** [docs/DATA_USE_AGREEMENT.md](docs/DATA_USE_AGREEMENT.md)
-- **Hugging Face Gated Dataset Portal:** *(Pending final dataset upload; link & permanent DataCite DOI will be backfilled here immediately upon publication)*
+
+After your institutional access request is approved on Hugging Face, download and verify all archives with:
+
+```bash
+pip install -U huggingface_hub
+hf auth login
+hf download TanWeiJie123/GW3633-KH23 --repo-type dataset --local-dir ./GW3633_KH23_v1.0_archives
+cd GW3633_KH23_v1.0_archives && sha256sum -c SHA256SUMS.txt
+mkdir -p ../data/GW3633_KH23_v1.0
+for z in *.zip; do unzip -q "$z" -d ../data/GW3633_KH23_v1.0; done
+python ../data/GW3633_KH23_v1.0/verify_dataset.py
+```
+
+---
+
+## Citation
+
+If you use **WallTopoCD**, **GW3633**, or **KH23** in your research, please cite the dataset archive (and the associated manuscript upon publication):
+
+```bibtex
+@misc{tiancheng_liu_2026,
+	author       = { Tiancheng Liu },
+	title        = { GW3633-KH23 (Revision 46e6677) },
+	year         = 2026,
+	url          = { https://huggingface.co/datasets/TanWeiJie123/GW3633-KH23 },
+	doi          = { 10.57967/hf/12488 },
+	publisher    = { Hugging Face }
+}
+```
 
 ---
 

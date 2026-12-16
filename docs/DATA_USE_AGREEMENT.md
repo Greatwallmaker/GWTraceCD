@@ -2,7 +2,8 @@
 # GW3633 & KH23 Data Use Agreement (Bilingual)
 
 > **适用数据集 / Covered Datasets：** `GW3633`（3,633 对京冀明长城共配准现代亚米级双时相像对、三态变化掩膜与单期墙体掩膜）与 `KH23`（含 `KH-Train9` 与 `KH-Eval14`：23 条 1972–1974 年 KH-9 侦察底片至现代跨半世纪廊道、共配准 GeoTIFF 影像及 98 处专家核验变化矢量与掩膜），版本 `v1.0`
-> **托管与访问模式 / Hosting & Access Mode：** Hugging Face 人工审批制受控访问（Manual-Approval Gated Dataset）
+> **托管与访问模式 / Hosting & Access Mode：** Hugging Face 人工审批制受控访问（Manual-Approval Gated Dataset）— <https://huggingface.co/datasets/TanWeiJie123/GW3633-KH23>
+> **永久引用标识符 / Permanent DataCite DOI：** [`10.57967/hf/12488`](https://doi.org/10.57967/hf/12488)
 > **数据许可 / License：** `CC BY-NC-SA 4.0`（附加本协议之非商业、禁止二次分发与文物保护条款 / Subject to the non-commercial, non-redistribution, and heritage-protection terms below）
 
 在 Hugging Face 数据集页面提交访问申请、下载或使用本数据集（以下简称“数据集”）前，请申请人（以下简称“使用方”）仔细阅读以下全部条款。提交访问申请或下载使用本数据集，即视为使用方已完整阅读、充分理解并同意严格遵守本协议全部约定。
@@ -64,10 +65,10 @@ By submitting an access request on Hugging Face, downloading, or using the **GW3
 ### 第五条 署名与引用义务
 ### Article 5. Attribution and Citation
 
-1. 凡基于本数据集产出的学术论文、学位论文、技术报告、开源基准或学术演示，均须明确注明数据来源为 **GW3633** 与/或 **KH23**，并引用本项目官方数据集页面/DOI 与代码仓库（<https://github.com/Greatwallmaker/WallTopoCD>）以及后续正式发表的关联学术文献。
+1. 凡基于本数据集产出的学术论文、学位论文、技术报告、开源基准或学术演示，均须明确注明数据来源为 **GW3633** 与/或 **KH23**，并引用本项目官方数据集页面（<https://huggingface.co/datasets/TanWeiJie123/GW3633-KH23>，DOI: `10.57967/hf/12488`）、代码仓库（<https://github.com/Greatwallmaker/WallTopoCD>）以及后续正式发表的关联学术文献。
 2. 如使用方基于本数据集衍生出新的非商业学术标注或评测工具，建议遵循相同的 `CC BY-NC-SA 4.0` 共享原则，且不得二次分发原始影像。
 
-1. Any scholarly publication, thesis, technical report, open-source benchmark, or presentation utilizing the Dataset must explicitly acknowledge **GW3633** and/or **KH23** and cite the official dataset repository/DOI, code repository (<https://github.com/Greatwallmaker/WallTopoCD>), and associated scholarly publication once publicly available.
+1. Any scholarly publication, thesis, technical report, open-source benchmark, or presentation utilizing the Dataset must explicitly acknowledge **GW3633** and/or **KH23** and cite the official dataset repository (<https://huggingface.co/datasets/TanWeiJie123/GW3633-KH23>, DOI: `10.57967/hf/12488`), code repository (<https://github.com/Greatwallmaker/WallTopoCD>), and associated scholarly publication once publicly available.
 2. Any non-commercial academic annotations or evaluation benchmarks derived from the Dataset should be shared under compatible `CC BY-NC-SA 4.0` terms without redistributing the original imagery.
 
 ---
@@ -87,7 +88,7 @@ By submitting an access request on Hugging Face, downloading, or using the **GW3
 
 ## 附录：Hugging Face 受控访问申请字段说明 / Appendix: Hugging Face Gated Access Form Fields
 
-请登录您的 **Hugging Face** 账号，打开官方数据集页面并完整填写内置申请表单（所有字段均支持英文或中英双语填写）：
+请登录您的 **Hugging Face** 账号，打开官方数据集页面（<https://huggingface.co/datasets/TanWeiJie123/GW3633-KH23>）并完整填写内置申请表单（所有字段均支持英文或中英双语填写）：
 
 ```text
 1. Full Name / 姓名: [Your Full Name]
