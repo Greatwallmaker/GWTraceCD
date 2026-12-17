@@ -59,7 +59,7 @@ GW3633_KH23_v1.0/GW3633/
 | :--- | :--- |
 | **Co-Registration** | Two-stage automatic elastic alignment (LoRetta + RoMa v2 with positive Jacobian determinant constraint) refined by `744` manually digitized homologous GCPs via multi-scale Matérn-3/2 Gaussian Process interpolation: median wall alignment error reduced from `23.40 m` -> `5.45 m` -> `2.97 m` with zero topological folds |
 | **Mapped Change Inventory** | `98` expert-verified mapped change segments totaling `11,206.6 m` (`11.21 km`) and `35,277.7 m²` across six categories: Road Cutting (`29` / `2,331.1 m`), Village Encroachment (`27` / `3,073.3 m`), Natural Collapse & Gully Erosion (`26` / `4,251.1 m`), Farmland Leveling (`11` / `1,132.8 m`), Canopy Occlusion (`3` / `342.3 m`), and Other Disappearance (`2` / `76.0 m`) |
-| **Spatial Splits** | **`KH-Train9`**: `9` corridors (`2` Beijing, `7` Hebei; `52` segments, `3.94 km`, combining 8 corridors co-located with GW3633 training sites plus contiguous Qiansuo, reserved for cross-era fine-tuning); **`KH-Eval14`**: `14` corridors (`5` Beijing, `9` Hebei; `46` segments, `7.27 km`, spatially disjoint from `KH-Train9` and held out at the site level from GW3633 training sites) |
+| **Spatial Splits** | **`KH-Train9`**: `9` corridors (`2` Beijing, `7` Hebei; `52` segments, `3.94 km`, reserved for cross-era fine-tuning); **`KH-Eval14`**: `14` corridors (`5` Beijing, `9` Hebei; `46` segments, `7.27 km`, spatially disjoint from `KH-Train9` and held out at the site level from GW3633 training sites) |
 | **Evaluation Protocol** | `0.5×` physical scale (`~0.52 m/px`), `512 × 512` sliding windows (stride `256`, 2D Hann blending), evaluated under `Direct`, `Pan`, and `Dual-View` inputs at $\theta = 0.15$ (plus $\theta = 0.25$) |
 
 ```text
