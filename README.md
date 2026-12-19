@@ -19,7 +19,7 @@ Official PyTorch implementation, unified evaluation suite, cross-era 1970s KH-9 
 ## News
 
 - **[2026-12]** Released the complete PyTorch codebase of **WallTopoCD** (dual-stream DINOv3 ViT-L/16 + high-resolution convolutional detail pyramid, single-date wall & tangent priors, null-state **BSD**, four-axis **AOPF**, parallel **TSFF**, Topology-Aware Loss **TAL**, unified 4-family linear evaluation, and 50-year **KH23** cross-era fine-tuning & Dual-View screening pipeline, plus 3 anonymized GW3633 sample pairs for zero-download smoke verification).
-- **[2026-12]** Published the standardized **GW3633 & KH23 (v1.0)** benchmark archives on **Hugging Face Gated Access (Manual Approval)** at <https://huggingface.co/datasets/TanWeiJie123/GW3633-KH23> (DOI: [`10.57967/hf/12488`](https://doi.org/10.57967/hf/12488); `CC BY-NC-SA 4.0` + Bilingual Data Use Agreement; see [docs/DATASET_CARD.md](docs/DATASET_CARD.md) and [docs/DATA_USE_AGREEMENT.md](docs/DATA_USE_AGREEMENT.md)).
+- **[2026-12]** Archived the standardized **GW3633 & KH23 (v1.0)** benchmarks on **Hugging Face Gated Access (Manual Approval)** at <https://huggingface.co/datasets/TanWeiJie123/GW3633-KH23> (DOI: [`10.57967/hf/12488`](https://doi.org/10.57967/hf/12488); `CC BY-NC-SA 4.0` + Bilingual Data Use Agreement; see [docs/DATASET_CARD.md](docs/DATASET_CARD.md) and [docs/DATA_USE_AGREEMENT.md](docs/DATA_USE_AGREEMENT.md)). **Note:** Access requests will be approved **only after the associated paper is formally published** (requests submitted before publication will not be approved).
 - **[Upcoming]** Pretrained WallTopoCD checkpoints and formal paper BibTeX will be linked here upon manuscript publication.
 
 ---
@@ -211,6 +211,8 @@ python tools/infer_full_scene.py --help
 | **KH23** (**KH-Train9** / **KH-Eval14**) | `0.26 m/px` grid (KH-9 `0.6–1.2 m`) | `23` corridors (`88.73 km` 1970s baseline; `9` `KH-Train9` / `52` segments / `3.94 km`; `14` `KH-Eval14` / `46` segments / `7.27 km`) | Co-registered 1972–1974 KH-9 & modern RGB GeoTIFFs, valid overlap & dual-epoch wall masks, `98` expert-verified change polygons (`11.21 km`) with 6 driver labels |
 
 To safeguard sensitive cultural heritage locations while supporting reproducible academic research, the complete **GW3633 & KH23 (v1.0)** archives (modular split `.zip` archives with SHA-256 verification and `verify_dataset.py`) are distributed via **Hugging Face Gated Access (Manual Approval)** under `CC BY-NC-SA 4.0` and our bilingual Data Use Agreement:
+
+> **Access Approval Policy / 审批获取说明：** Access requests for **GW3633 & KH23 (v1.0)** will be reviewed and approved **only after the associated WallTopoCD manuscript is formally published**. Requests submitted prior to formal publication will **not** be approved. （本数据集将在关联论文正式发表后开放审批获取，论文发表前的访问申请将不予审批通过。）
 
 - **Hugging Face Gated Dataset Portal:** <https://huggingface.co/datasets/TanWeiJie123/GW3633-KH23>
 - **Permanent DataCite DOI:** [`10.57967/hf/12488`](https://doi.org/10.57967/hf/12488)

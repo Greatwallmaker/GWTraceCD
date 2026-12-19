@@ -5,7 +5,7 @@ This document specifies the data provenance, co-registration workflow, site-leve
 - **Official Code Repository:** <https://github.com/Greatwallmaker/WallTopoCD>
 - **Hugging Face Gated Dataset Portal:** <https://huggingface.co/datasets/TanWeiJie123/GW3633-KH23>
 - **Permanent DataCite DOI:** [`10.57967/hf/12488`](https://doi.org/10.57967/hf/12488)
-- **Access Policy:** Controlled non-commercial academic and cultural heritage conservation access via **Hugging Face Gated Access (Manual Approval)** (`CC BY-NC-SA 4.0` + bilingual [DATA_USE_AGREEMENT.md](DATA_USE_AGREEMENT.md)).
+- **Access Policy:** Controlled non-commercial academic and cultural heritage conservation access via **Hugging Face Gated Access (Manual Approval)** (`CC BY-NC-SA 4.0` + bilingual [DATA_USE_AGREEMENT.md](DATA_USE_AGREEMENT.md)). Access requests will be approved **only after the associated paper is formally published** (requests submitted before publication will not be approved).
 
 ---
 

@@ -2,7 +2,8 @@
 # GW3633 & KH23 Data Use Agreement (Bilingual)
 
 > **适用数据集 / Covered Datasets：** `GW3633`（3,633 对京冀明长城共配准现代亚米级双时相像对、三态变化掩膜与单期墙体掩膜）与 `KH23`（含 `KH-Train9` 与 `KH-Eval14`：23 条 1972–1974 年 KH-9 侦察底片至现代跨半世纪廊道、共配准 GeoTIFF 影像及 98 处专家核验变化矢量与掩膜），版本 `v1.0`
-> **托管与访问模式 / Hosting & Access Mode：** Hugging Face 人工审批制受控访问（Manual-Approval Gated Dataset）— <https://huggingface.co/datasets/TanWeiJie123/GW3633-KH23>
+> **托管与访问模式 / Hosting & Access Mode：** Hugging Face 人工审批制受控访问（Manual-Approval Gated Dataset）— <https://huggingface.co/datasets/TanWeiJie123/GW3633-KH23>  
+> **审批开放时间 / Approval Schedule：** 本数据集将在关联论文正式发表后开放审批获取，论文发表前的访问申请将不予审批通过（Access requests will be approved only after the associated manuscript is formally published; requests submitted prior to publication will not be approved）。
 > **永久引用标识符 / Permanent DataCite DOI：** [`10.57967/hf/12488`](https://doi.org/10.57967/hf/12488)
 > **数据许可 / License：** `CC BY-NC-SA 4.0`（附加本协议之非商业、禁止二次分发与文物保护条款 / Subject to the non-commercial, non-redistribution, and heritage-protection terms below）
 
@@ -55,10 +56,12 @@ By submitting an access request on Hugging Face, downloading, or using the **GW3
 ### Article 4. Institutional Application, Review, and Revocation
 
 1. 在 Hugging Face 提交访问申请时，使用方须在受控申请表单中如实提供**真实姓名、所属高校/科研院所或文保机构名称、官方机构邮箱**及**具体研究用途说明**。使用匿名信息、虚假身份或免费公共邮箱且无法核实科研身份的申请将被拒绝。
-2. 数据集发布方保留对每份访问申请进行审核批准或拒绝的权利；若发现使用方违反本协议任何条款，发布方有权随时在 Hugging Face 撤销其访问权限并要求立即删除本地留存的数据副本。
+2. **审批开放节点：** 本数据集将在关联论文正式发表后开始审批通过；在论文正式发表前提交的任何访问申请将不予审批通过。
+3. 数据集发布方保留对每份访问申请进行审核批准或拒绝的权利；若发现使用方违反本协议任何条款，发布方有权随时在 Hugging Face 撤销其访问权限并要求立即删除本地留存的数据副本。
 
 1. When submitting a gated access request on Hugging Face, the User must provide truthful information in the request form, including **full name, academic/research/conservation institution, official institutional email address**, and a **concise statement of intended research purpose**. Anonymous requests or applications with unverifiable affiliations may be declined.
-2. The Dataset curators reserve the right to approve or decline any application and to **revoke access on Hugging Face at any time** if a violation of this Agreement is identified, in which case the User must promptly delete all local copies of the Dataset.
+2. **Post-Publication Approval Schedule:** Access requests will be reviewed and approved **only after the associated WallTopoCD manuscript is formally published**. Any access request submitted prior to formal publication will **not** be approved.
+3. The Dataset curators reserve the right to approve or decline any application and to **revoke access on Hugging Face at any time** if a violation of this Agreement is identified, in which case the User must promptly delete all local copies of the Dataset.
 
 ---
 
