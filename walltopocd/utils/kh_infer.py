@@ -253,7 +253,7 @@ def extract_candidates(site_name: str, res: dict, valid: np.ndarray, geo_meta: d
     dt_kh = ndi.distance_transform_edt(~kh_mask) * px_m if kh_mask.any() else np.full((H, W), 9999.0, np.float32)
     dt_mod = ndi.distance_transform_edt(~mod_mask) * px_m if mod_mask.any() else np.full((H, W), 9999.0, np.float32)
 
-    tf = geo_meta["transform"]  # [a, b, c, d, e, f]
+    tf = geo_meta.get("transform")  # Optional [a, b, c, d, e, f] only if user supplies georeferenced imagery
     pts90 = geo_meta.get("confirmed_points_px", [])
 
     bw = (prob >= thr)
@@ -282,8 +282,8 @@ def extract_candidates(site_name: str, res: dict, valid: np.ndarray, geo_meta: d
 
         cx_1x = float(centroids[cid][0] / scale)
         cy_1x = float(centroids[cid][1] / scale)
-        lon = tf[0] * cx_1x + tf[1] * cy_1x + tf[2]
-        lat = tf[3] * cx_1x + tf[4] * cy_1x + tf[5]
+        lon = (tf[0] * cx_1x + tf[1] * cy_1x + tf[2]) if tf else None
+        lat = (tf[3] * cx_1x + tf[4] * cy_1x + tf[5]) if tf else None
 
         # Nearest of the 90 auxiliary reference points (purely informational)
         near_id, near_dist_m = "", 9999.0
@@ -302,7 +302,7 @@ def extract_candidates(site_name: str, res: dict, valid: np.ndarray, geo_meta: d
         mean_app = float(a_sub.mean())
         score = mean_p * math.log1p(area_m2)
 
-        cands.append({
+        rec = {
             "site": site_name,
             "comp_id": cid,
             "cx_1x": round(cx_1x, 1),
@@ -313,8 +313,6 @@ def extract_candidates(site_name: str, res: dict, valid: np.ndarray, geo_meta: d
                 int(round((x0 + bw_w) / scale)),
                 int(round((y0 + bw_h) / scale)),
             ],
-            "lon": round(lon, 6),
-            "lat": round(lat, 6),
             "area_px": area,
             "area_m2": round(area_m2, 1),
             "span_m": round(diag_m, 1),
@@ -333,7 +331,11 @@ def extract_candidates(site_name: str, res: dict, valid: np.ndarray, geo_meta: d
             "nearest_90pt_id": near_id,
             "nearest_90pt_dist_m": round(near_dist_m, 1),
             "score": round(score, 3),
-        })
+        }
+        if lon is not None and lat is not None:
+            rec["lon"] = round(lon, 6)
+            rec["lat"] = round(lat, 6)
+        cands.append(rec)
 
     cands.sort(key=lambda d: d["score"], reverse=True)
 

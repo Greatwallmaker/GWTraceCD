@@ -208,7 +208,7 @@ python tools/infer_full_scene.py --help
 | Benchmark | Spatial Resolution | Scale & Splits | Annotations |
 | :--- | :---: | :--- | :--- |
 | **GW3633** | `~0.26 m/px` (`512×512`) | `3,633` co-registered pairs across `244` sites (`2,906` train / `189` sites; `727` test / `55` sites; `0.431%–0.439%` changed pixels) | Three-state change masks (`0`: bg, `127`: change, `255`: ignore) + single-date 9-px wall masks (`label_A`, `label_B`) |
-| **KH23** (**KH-Train9** / **KH-Eval14**) | `0.26 m/px` grid (KH-9 `0.6–1.2 m`) | `23` corridors (`88.73 km` 1970s baseline; `9` `KH-Train9` / `52` segments / `3.94 km`; `14` `KH-Eval14` / `46` segments / `7.27 km`) | Co-registered 1972–1974 KH-9 & modern RGB GeoTIFFs, valid overlap & dual-epoch wall masks, `98` expert-verified change polygons (`11.21 km`) with 6 driver labels |
+| **KH23** (**KH-Train9** / **KH-Eval14**) | `0.26 m/px` grid (KH-9 `0.6–1.2 m`) | `23` corridors (`88.73 km` 1970s baseline; `9` `KH-Train9` / `52` segments / `3.94 km`; `14` `KH-Eval14` / `46` segments / `7.27 km`) | Co-registered 1972–1974 KH-9 & modern RGB coordinate-free TIFFs, valid overlap & dual-epoch wall masks, `98` expert-verified pixel-space change polygons (`11.21 km`) with 6 driver labels (all geographic/projected XY coordinates stripped) |
 
 To safeguard sensitive cultural heritage locations while supporting reproducible academic research, the complete **GW3633 & KH23 (v1.0)** archives (modular split `.zip` archives with SHA-256 verification and `verify_dataset.py`) are distributed via **Hugging Face Gated Access (Manual Approval)** under `CC BY-NC-SA 4.0` and our bilingual Data Use Agreement:
 

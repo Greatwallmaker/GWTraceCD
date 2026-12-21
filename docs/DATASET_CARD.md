@@ -17,7 +17,7 @@ This document specifies the data provenance, co-registration workflow, site-leve
 | :--- | :--- |
 | **Geographic Region** | Surveyed Ming Great Wall corridors across Beijing and northern Hebei Province, China (`39.1°N–41.5°N`, `114.2°E–119.9°E`; `1,077` official NCHA segments consolidated into `423` corridor-indexed spatial observation units) |
 | **Temporal Coverage** | Multi-season commercial sub-meter RGB optical imagery (`2005–2025`, `2,837` archived scenes, `2,616` cloud-free annotated scenes across spring, summer, autumn, and winter) |
-| **Spatial Resolution & Tiling** | Nominal `~0.26 m/px` co-registered via multi-scale RoMa v2 dense feature matching + local refinement; partitioned into georeferenced `512 × 512` tiles |
+| **Spatial Resolution & Tiling** | Nominal `~0.26 m/px` co-registered via multi-scale RoMa v2 dense feature matching + local refinement; partitioned into coordinate-free `512 × 512` PNG tiles (all georeferencing stripped) |
 | **Residual Parallax** | `2–4 px` differential terrain relief shift persisting over steep mountain ridges after global alignment |
 | **Target Definition** | Visible wall centerlines buffered by `4 px` per side into `9 px` (`~2.3 m`) single-date wall masks; bidirectional pixel-level change masks capture both physical structural alterations (road cutting, collapse, encroachment, farmland leveling, restoration) and visibility-to-occlusion transitions, visually audited on every pair |
 | **Linear Sparsity** | Changed pixels occupy `0.431%–0.439%` of valid pixels across train and test splits |
@@ -60,19 +60,19 @@ GW3633_KH23_v1.0/GW3633/
 | **Co-Registration** | Two-stage automatic elastic alignment (LoRetta + RoMa v2 with positive Jacobian determinant constraint) refined by `744` manually digitized homologous GCPs via multi-scale Matérn-3/2 Gaussian Process interpolation: median wall alignment error reduced from `23.40 m` -> `5.45 m` -> `2.97 m` with zero topological folds |
 | **Mapped Change Inventory** | `98` expert-verified mapped change segments totaling `11,206.6 m` (`11.21 km`) and `35,277.7 m²` across six categories: Road Cutting (`29` / `2,331.1 m`), Village Encroachment (`27` / `3,073.3 m`), Natural Collapse & Gully Erosion (`26` / `4,251.1 m`), Farmland Leveling (`11` / `1,132.8 m`), Canopy Occlusion (`3` / `342.3 m`), and Other Disappearance (`2` / `76.0 m`) |
 | **Spatial Splits** | **`KH-Train9`**: `9` corridors (`2` Beijing, `7` Hebei; `52` segments, `3.94 km`, reserved for cross-era fine-tuning); **`KH-Eval14`**: `14` corridors (`5` Beijing, `9` Hebei; `46` segments, `7.27 km`, spatially disjoint from `KH-Train9` and held out at the site level from GW3633 training sites) |
+| **Geolocation Stripping** | All exact WGS84 / projected XY coordinates, GeoTIFF spatial headers (`CRS`/`GeoTransform`), GeoJSON vectors, and instance lat/lon centroids are completely removed for cultural heritage site security; all KH23 imagery and annotations use local image pixel space (`[col, row]`) with scalar metric GSD (`px_m`) |
 | **Evaluation Protocol** | `0.5×` physical scale (`~0.52 m/px`), `512 × 512` sliding windows (stride `256`, 2D Hann blending), evaluated under `Direct`, `Pan`, and `Dual-View` inputs at $\theta = 0.15$ (plus $\theta = 0.25$) |
 
 ```text
 GW3633_KH23_v1.0/KH23/
 ├── metadata/
-│   ├── kh23_master_manifest.csv       # Per-corridor metadata, baseline length, and split assignment
-│   ├── kh23_change_instances.csv      # 98 expert-verified change instances with driver labels & lengths
+│   ├── kh23_master_manifest.csv       # Per-corridor metadata, baseline length, and split assignment (zero coordinates)
+│   ├── kh23_change_instances.csv      # 98 expert-verified change instances with driver labels & lengths (zero coordinates)
 │   ├── kh23_driver_summary.csv        # Stratified driver & province summary table
 │   ├── kh_train9.txt                  # 9 KH-Train9 fine-tuning corridor IDs
 │   ├── kh_eval14.txt                  # 14 KH-Eval14 held-out evaluation corridor IDs
 │   └── sha256_manifest.txt            # SHA-256 checksums for metadata and annotations
-├── merged_geojson/                    # Combined WGS84 GeoJSON inventories across all 23 corridors
-└── sites/<corridor_id>/               # kh_registered_manual.tif, modern_image.tif, binary/semantic change masks, wall masks, GeoJSONs, meta.json
+└── sites/<corridor_id>/               # Coordinate-free kh_registered_manual.tif & modern_image.tif, masks, pixel-space *_px.json, meta.json
 ```
 
 ---

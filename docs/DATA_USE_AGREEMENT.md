@@ -1,7 +1,7 @@
 # GW3633 & KH23 数据使用协议（中英双语版）
 # GW3633 & KH23 Data Use Agreement (Bilingual)
 
-> **适用数据集 / Covered Datasets：** `GW3633`（3,633 对京冀明长城共配准现代亚米级双时相像对、三态变化掩膜与单期墙体掩膜）与 `KH23`（含 `KH-Train9` 与 `KH-Eval14`：23 条 1972–1974 年 KH-9 侦察底片至现代跨半世纪廊道、共配准 GeoTIFF 影像及 98 处专家核验变化矢量与掩膜），版本 `v1.0`
+> **适用数据集 / Covered Datasets：** `GW3633`（3,633 对京冀明长城共配准现代亚米级双时相无地理坐标像对、三态变化掩膜与单期墙体掩膜）与 `KH23`（含 `KH-Train9` 与 `KH-Eval14`：23 条 1972–1974 年 KH-9 侦察底片至现代跨半世纪廊道、去地理坐标纯像素 TIFF 影像及 98 处专家核验像素空间变化标注与掩膜），版本 `v1.0`
 > **托管与访问模式 / Hosting & Access Mode：** Hugging Face 人工审批制受控访问（Manual-Approval Gated Dataset）— <https://huggingface.co/datasets/TanWeiJie123/GW3633-KH23>  
 > **审批开放时间 / Approval Schedule：** 本数据集将在关联论文正式发表后开放审批获取，论文发表前的访问申请将不予审批通过（Access requests will be approved only after the associated manuscript is formally published; requests submitted prior to publication will not be approved）。
 > **永久引用标识符 / Permanent DataCite DOI：** [`10.57967/hf/12488`](https://doi.org/10.57967/hf/12488)

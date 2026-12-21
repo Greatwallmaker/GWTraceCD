@@ -63,15 +63,44 @@ def _load_mask_resized(path: Path, nw: int, nh: int) -> np.ndarray:
     return arr
 
 
-def _rasterize_instance_polygons(gj_path: Path, tf_list: list, H1: int, W1: int, scale: float):
-    """Return list of dicts with per-instance binary mask at inference scale (nh, nw)."""
-    gj = json.loads(gj_path.read_text("utf-8"))
+def _rasterize_instance_polygons(site_dir: Path, tf_list, H1: int, W1: int, scale: float):
+    """Return list of dicts with per-instance binary mask at inference scale (nh, nw).
+
+    Natively reads coordinate-free local pixel-space `change_gt_polygons_px.json`
+    (zero WGS84/CRS georeference). Falls back to legacy GeoJSON only if supplied externally.
+    """
     nh = max(64, int(round(H1 * scale)))
     nw = max(64, int(round(W1 * scale)))
-    a, b, c, d, e, f = tf_list
-    # Affine inverse (b=d=0 for north-up orthos, use general 2x2 inverse)
-    det = a * e - b * d
+    px_path = site_dir / "change_gt_polygons_px.json"
     instances = []
+
+    if px_path.is_file():
+        px_obj = json.loads(px_path.read_text("utf-8"))
+        for ft in px_obj.get("features", []):
+            if ft.get("polarity") == "ignore":
+                continue
+            ring_px = ft.get("polygon_px") or []
+            pts = [[int(round(float(col) * scale)), int(round(float(row) * scale))] for col, row in ring_px]
+            m = np.zeros((nh, nw), dtype=np.uint8)
+            if len(pts) >= 3:
+                cv2.fillPoly(m, [np.array(pts, dtype=np.int32)], 1)
+            instances.append({
+                "instance_uid": ft.get("instance_uid", ""),
+                "driver_id": ft.get("driver_id", ""),
+                "driver_cn": ft.get("driver_cn", ""),
+                "driver_en": ft.get("driver_en", ""),
+                "length_m": float(ft.get("length_m") or 0.0),
+                "area_m2": float(ft.get("area_m2") or 0.0),
+                "mask": m > 0,
+            })
+        return instances
+
+    gj_path = site_dir / "change_gt_polygons.geojson"
+    if not gj_path.is_file() or not tf_list:
+        raise FileNotFoundError(f"Missing {px_path} (and no fallback GeoJSON + transform available).")
+    gj = json.loads(gj_path.read_text("utf-8"))
+    a, b, c, d, e, f = tf_list
+    det = a * e - b * d
     for ft in gj.get("features", []):
         props = ft.get("properties", {})
         if props.get("polarity") == "ignore":
@@ -370,7 +399,7 @@ def evaluate_kh23_maps(maps_dir: Path, gt_root: Path, eval_sites: list, manifest
         # 30 m corridor around either epoch wall (at 0.5x, px_m ~ 0.525 -> 30m ~ 57px)
         px_m = float(sm["px_m"]) / scale
         gt_skel = skeletonize(gt_pos) if gt_pos.any() else np.zeros((nh, nw), dtype=bool)
-        instances = _rasterize_instance_polygons(gdir / "change_gt_polygons.geojson", meta["transform"], sm["height"], sm["width"], scale)
+        instances = _rasterize_instance_polygons(gdir, meta.get("transform"), sm["height"], sm["width"], scale)
         # Precompute 10m dilated mask for each instance (~19 px at 0.5x)
         r10 = max(3, int(round(10.0 / px_m)))
         k10 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r10 + 1, 2 * r10 + 1))
