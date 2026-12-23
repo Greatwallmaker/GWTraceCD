@@ -75,14 +75,14 @@ Monitoring narrow `3–12 px` Ming Great Wall ramparts across multi-temporal sub
 | Regime & Method ($\theta = 0.15$) | Event Rec. (Exact) $\uparrow$ | Len.-Wt. Event Rec. $\uparrow$ | CL\_Comp $\uparrow$ | Relax-F1 $\uparrow$ | Relax-F$_2$ $\uparrow$ | Flagged Area $\downarrow$ |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | *Zero-Shot:* ChangeMamba (Dual-View) | 11/46 (23.9\%) | 35.9\% | 0.1579 | 0.0773 | 0.1090 | 0.56\% |
-| *Zero-Shot:* WallTopoCD (Dual-View) | 33/46 (71.7\%) | 87.3\% | 0.3958 | 0.0726 | 0.1424 | 1.95\% |
+| *Zero-Shot:* WallTopoCD (Dual-View) | 31/46 (67.4\%) | 81.5\% | 0.4349 | 0.0822 | 0.1597 | 2.00\% |
 | *Fine-Tuned:* SEIFNet (Dual-View, best baseline) | 33/46 (71.7\%) | 85.6\% | 0.3549 | 0.0962 | 0.1710 | 1.20\% |
-| *Fine-Tuned:* WallTopoCD (Direct) | 36/46 (78.3\%) | 87.5\% | 0.4491 | 0.1471 | 0.2455 | 0.90\% |
-| *Fine-Tuned:* WallTopoCD (Pan) | 38/46 (82.6\%) | 92.9\% | 0.4310 | **0.1489** | 0.2438 | 0.84\% |
-| ***Fine-Tuned:* WallTopoCD (Dual-View)** | **39/46 (84.8\%)** | **93.1\%** | **0.5027** | 0.1412 | **0.2478** | 1.14\% |
-| *Fine-Tuned:* WallTopoCD (Dual-View, $\theta=0.25$) | 38/46 (82.6\%) | 91.5\% | 0.4618 | 0.1460 | 0.2465 | 0.93\% |
+| *Fine-Tuned:* WallTopoCD (Direct) | 35/46 (76.1\%) | 87.6\% | 0.4374 | **0.1563** | 0.2523 | 0.82\% |
+| *Fine-Tuned:* WallTopoCD (Pan) | 36/46 (78.3\%) | 89.9\% | 0.4647 | 0.1558 | **0.2567** | 0.86\% |
+| ***Fine-Tuned:* WallTopoCD (Dual-View)** | **37/46 (80.4\%)** | **91.0\%** | **0.5189** | 0.1476 | 0.2564 | 1.09\% |
+| *Fine-Tuned:* WallTopoCD (Dual-View, $\theta=0.25$) | 36/46 (78.3\%) | 89.9\% | 0.4704 | 0.1529 | 0.2553 | 0.90\% |
 
-- Under a $\le 10\text{ m}$ operational screening tolerance on the same $\theta=0.15$ prediction map (`1.14%` flagged valid area), fine-tuned Dual-View WallTopoCD detects **42/46 (91.3%)** reference segments and **95.4%** length-weighted event recall.
+- Under a $\le 10\text{ m}$ operational screening tolerance on the same $\theta=0.15$ prediction map (`1.09%` flagged valid area), fine-tuned Dual-View WallTopoCD detects **39/46 (84.8%)** reference segments and **93.6%** length-weighted event recall.
 
 ---
 
@@ -173,7 +173,8 @@ python tools/train_walltopocd.py \
     --cache_dir ./caches/gw3633 \
     --dataset_root "$WALLTOPOCD_GW3633_ROOT" \
     --out_dir ./outputs/gw3633_walltopocd \
-    --epochs 30 --micro_batch 2 --eff_batch 16
+    --epochs 30 --micro_batch 2 --eff_batch 16 \
+    --epoch_samples 2096 --micro_shift_px 2.5 --seed 3407
 
 # (c) Train WallTopoCD on external WRCD public road benchmark
 python tools/train_walltopocd.py \
@@ -185,7 +186,8 @@ python tools/train_walltopocd.py \
     --cache_dir ./caches/wrcd \
     --dataset_root "$WALLTOPOCD_WRCD_ROOT" \
     --out_dir ./outputs/wrcd_walltopocd \
-    --epochs 30 --micro_batch 2 --eff_batch 16
+    --epochs 30 --micro_batch 2 --eff_batch 16 \
+    --epoch_samples 1100 --micro_shift_px 2.0 --seed 42
 
 # (d) Unified 4-family evaluation (Pixel F1/IoU1/Relax-F1, Wiedemann CL_F1/CL_IoU, N_cc/L_max, UT-FAR)
 python tools/evaluate_unified.py \
@@ -195,10 +197,20 @@ python tools/evaluate_unified.py \
     --method_name WallTopoCD
 
 # (e) Five-decade KH23 cross-era zero-shot & KH-Train9 fine-tuning + Direct/Pan/Dual-View evaluation on KH-Eval14
-python tools/train_eval_kh23.py --help
+python tools/train_eval_kh23.py \
+    --data_root "$WALLTOPOCD_KH23_ROOT" \
+    --cache_dir ./caches/gw3633 \
+    --init_ckpt ./outputs/gw3633_walltopocd/runs/gw3633_walltopocd/best.pt \
+    --out_dir ./outputs/kh23_stage3 \
+    --epochs 12 --micro_batch 2 --eff_batch 16
 
 # (f) Streaming 2D Hann-windowed full-scene inference on unseen modern corridors
-python tools/infer_full_scene.py --help
+python tools/infer_full_scene.py \
+    --img_t1 /path/to/t1.tif \
+    --img_t2 /path/to/t2.tif \
+    --ckpt ./outputs/gw3633_walltopocd/runs/gw3633_walltopocd/best.pt \
+    --backbone_dir "$WALLTOPOCD_DINOV3_SAT_DIR" \
+    --out_dir ./outputs/corridor_pred
 ```
 
 ---

@@ -379,9 +379,30 @@ def extract_candidates(site_name: str, res: dict, valid: np.ndarray, geo_meta: d
     return site_stat, cands
 
 
+def _load_site_meta(sdir: Path) -> dict:
+    """Load coordinate-free pixel-space metadata (supports both open-source KH23 and legacy geo_meta.json)."""
+    legacy = sdir / "geo_meta.json"
+    if legacy.is_file():
+        return json.loads(legacy.read_text("utf-8"))
+
+    meta = {}
+    meta_p = sdir / "meta.json"
+    if meta_p.is_file():
+        meta.update(json.loads(meta_p.read_text("utf-8")))
+    for key, fname in (("kh_wall_px", "kh_wall_px.json"), ("modern_wall_px", "modern_wall_px.json")):
+        fp = sdir / fname
+        if fp.is_file():
+            obj = json.loads(fp.read_text("utf-8"))
+            meta[key] = obj.get("lines_px", []) if isinstance(obj, dict) else obj
+    meta.setdefault("kh_wall_px", [])
+    meta.setdefault("modern_wall_px", [])
+    meta.setdefault("confirmed_points_px", [])
+    return meta
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--data_root", default="./data/KH23")
+    ap.add_argument("--data_root", default="./data/GW3633_KH23_v1.0/KH23")
     ap.add_argument("--ckpt", required=True)
     ap.add_argument("--out_dir", required=True)
     ap.add_argument("--mode", choices=("direct", "direct_stretch", "pan_harmonized"), default="pan_harmonized")
@@ -415,12 +436,13 @@ def main():
     model.eval()
 
     data_root = Path(args.data_root)
+    sites_root = data_root / "sites" if (data_root / "sites").is_dir() else data_root
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     if args.save_npz:
         (out_dir / "maps").mkdir(exist_ok=True)
 
-    site_dirs = sorted([d for d in data_root.iterdir() if d.is_dir() and d.name[:2].isdigit()])
+    site_dirs = sorted([d for d in sites_root.iterdir() if d.is_dir() and d.name[:2].isdigit()])
     if args.sites:
         site_dirs = [d for d in site_dirs if any(d.name.startswith(p) for p in args.sites)]
 
@@ -436,7 +458,7 @@ def main():
             model, img_a, img_b, valid_s,
             win=512, stride=args.stride, batch_size=args.batch_size, tta=args.tta,
         )
-        geo_meta = json.loads((sdir / "geo_meta.json").read_text("utf-8"))
+        geo_meta = _load_site_meta(sdir)
         stat, cands = extract_candidates(
             sdir.name, res, valid_s, geo_meta,
             scale=args.scale, thr=args.thr, min_area_px=args.min_area_px,

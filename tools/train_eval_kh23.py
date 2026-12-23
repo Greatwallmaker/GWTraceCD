@@ -130,6 +130,68 @@ def _rasterize_instance_polygons(site_dir: Path, tf_list, H1: int, W1: int, scal
     return instances
 
 
+def _resolve_site_dir(root: Path, site: str) -> Path:
+    """Resolve corridor directory across both open-source (`root/sites/<site>`) and flat (`root/<site>`) layouts."""
+    p_sites = root / "sites" / site
+    if p_sites.is_dir():
+        return p_sites
+    return root / site
+
+
+def _load_kh23_manifest(gt_root: Path):
+    """Load KH23 corridor manifest & Train9/Eval14 splits from open-source CSV+TXT or legacy JSON."""
+    csv_path = gt_root / "metadata" / "kh23_master_manifest.csv"
+    t9_path = gt_root / "metadata" / "kh_train9.txt"
+    e14_path = gt_root / "metadata" / "kh_eval14.txt"
+    if csv_path.is_file():
+        manifest_by_site = {}
+        all23_sites = []
+        with open(csv_path, "r", encoding="utf-8-sig", newline="") as f:
+            for r in csv.DictReader(f):
+                rec = dict(r)
+                rec["width"] = int(r["width"])
+                rec["height"] = int(r["height"])
+                rec["px_m"] = float(r["px_m"])
+                rec["n_change"] = int(r["n_change"])
+                manifest_by_site[r["site"]] = rec
+                all23_sites.append(r["site"])
+        if t9_path.is_file() and e14_path.is_file():
+            train_sites = [x.strip() for x in t9_path.read_text("utf-8-sig").splitlines() if x.strip()]
+            eval_sites = [x.strip() for x in e14_path.read_text("utf-8-sig").splitlines() if x.strip()]
+        else:
+            train_sites = [s for s in all23_sites if manifest_by_site[s].get("kh23_transfer_split") == "train9"]
+            eval_sites = [s for s in all23_sites if manifest_by_site[s].get("kh23_transfer_split") == "eval14"]
+        n_tr = sum(manifest_by_site[s]["n_change"] for s in train_sites)
+        n_ev = sum(manifest_by_site[s]["n_change"] for s in eval_sites)
+        return manifest_by_site, train_sites, eval_sites, all23_sites, n_tr, n_ev
+
+    json_path = gt_root / "kh23_master_manifest.json"
+    if not json_path.is_file():
+        raise FileNotFoundError(
+            f"Neither open-source '{csv_path}' nor legacy '{json_path}' found under --gt_root={gt_root}."
+        )
+    manifest = json.loads(json_path.read_text("utf-8"))
+    manifest_by_site = {r["site"]: r for r in manifest["sites"]}
+    train_sites = manifest["kh23_transfer_split_summary"]["train9_sites"]
+    eval_sites = manifest["kh23_transfer_split_summary"]["eval14_sites"]
+    all23_sites = [r["site"] for r in manifest["sites"]]
+    n_tr = manifest["kh23_transfer_split_summary"]["train9_n_change"]
+    n_ev = manifest["kh23_transfer_split_summary"]["eval14_n_change"]
+    return manifest_by_site, train_sites, eval_sites, all23_sites, n_tr, n_ev
+
+
+def build_dualview_maps(direct_dir: Path, pan_dir: Path, out_dual_dir: Path, sites: list):
+    """Build pixel-wise Dual-View fusion maps by taking max(Direct, Pan) probabilities."""
+    out_dual_dir.mkdir(parents=True, exist_ok=True)
+    for site in sites:
+        out_p = out_dual_dir / f"{site}.npz"
+        if out_p.exists():
+            continue
+        d1 = np.load(direct_dir / f"{site}.npz")
+        d2 = np.load(pan_dir / f"{site}.npz")
+        np.savez_compressed(out_p, **{k: np.maximum(d1[k], d2[k]) for k in d1.files})
+
+
 def extract_kh23_train_tiles(data_root: Path, gt_root: Path, train_sites: list, scale: float = 0.5, win: int = 512):
     """Extract clean real 512x512 training tiles from ONLY the 9 isolated KH-Train9 sites."""
     pos_tiles = []
@@ -138,8 +200,8 @@ def extract_kh23_train_tiles(data_root: Path, gt_root: Path, train_sites: list, 
 
     print(f"[KH23-Stage3] Extracting real GT tiles from {len(train_sites)} isolated Train9 sites:", flush=True)
     for site in train_sites:
-        sdir = data_root / site
-        gdir = gt_root / "sites" / site
+        sdir = _resolve_site_dir(data_root, site)
+        gdir = _resolve_site_dir(gt_root, site)
         kh, mod = read_site_images(sdir)
         h, w = kh.shape[:2]
         nh, nw = max(win, int(round(h * scale))), max(win, int(round(w * scale)))
@@ -365,7 +427,7 @@ def run_inference_all23(model, data_root: Path, sites: list, mode: str, out_maps
         if npz_path.exists():
             continue
         t0 = time.time()
-        kh, mod = read_site_images(data_root / site)
+        kh, mod = read_site_images(_resolve_site_dir(data_root, site))
         valid_1x = build_valid_mask(kh, mod, erode_px=16)
         img_a, img_b, val_s = prepare_pair(kh, mod, valid_1x, mode=mode, scale=scale)
         res = infer_single_site(model, img_a, img_b, val_s, win=512, stride=256, batch_size=batch_size, tta=tta)
@@ -386,7 +448,7 @@ def evaluate_kh23_maps(maps_dir: Path, gt_root: Path, eval_sites: list, manifest
     cache = {}
     for site in eval_sites:
         sm = manifest_by_site[site]
-        gdir = gt_root / "sites" / site
+        gdir = _resolve_site_dir(gt_root, site)
         meta = json.loads((gdir / "meta.json").read_text("utf-8"))
         d = np.load(maps_dir / f"{site}.npz")
         prob = d["prob_chg"].astype(np.float32) / 255.0
@@ -561,6 +623,7 @@ def evaluate_kh23_maps(maps_dir: Path, gt_root: Path, eval_sites: list, manifest
                 "hit_10m": ds["hit_10m"],
                 "rec_10m": round(ds["hit_10m"] / max(1, ds["n"]), 4),
                 "len_tot_m": round(ds["len_tot"], 1),
+                "len_rec_exact": round(ds["len_ex"] / max(1e-6, ds["len_tot"]), 4),
                 "len_rec_10m": round(ds["len_10m"] / max(1e-6, ds["len_tot"]), 4),
             })
         detail_by_thr[str(thr)] = {"drivers": drv_list, "sites": site_rows}
@@ -570,11 +633,11 @@ def evaluate_kh23_maps(maps_dir: Path, gt_root: Path, eval_sites: list, manifest
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--data_root", default="./data/KH23")
-    ap.add_argument("--gt_root", default="./data/KH23")
-    ap.add_argument("--cache_dir", default="./data/KH23")
-    ap.add_argument("--init_ckpt", default="./data/KH23")
-    ap.add_argument("--out_dir", default="./data/KH23")
+    ap.add_argument("--data_root", default="./data/GW3633_KH23_v1.0/KH23", help="KH23 root directory containing sites/ (or flat corridor folders).")
+    ap.add_argument("--gt_root", default="", help="Optional separate KH23 ground-truth root (defaults to --data_root).")
+    ap.add_argument("--cache_dir", default="./caches/gw3633", help="GW3633 memmap cache directory for cross-sensor replay.")
+    ap.add_argument("--init_ckpt", required=True, help="Path to GW3633 pretrained checkpoint (best.pt).")
+    ap.add_argument("--out_dir", default="./outputs/kh23_stage3", help="Output directory for checkpoints, probability maps, and metrics.")
     ap.add_argument("--epochs", type=int, default=12)
     ap.add_argument("--micro_batch", type=int, default=2)
     ap.add_argument("--eff_batch", type=int, default=16)
@@ -584,6 +647,8 @@ def main():
     ap.add_argument("--epoch_samples", type=int, default=1200)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--skip_train", action="store_true")
+    ap.add_argument("--no_tta", action="store_true", help="Disable horizontal-flip TTA during sliding-window inference.")
+    ap.add_argument("--eval_only_sites", action="store_true", help="Run inference only on the 14 KH-Eval14 corridors instead of all 23.")
     args = ap.parse_args()
 
     seed_everything(args.seed)
@@ -591,18 +656,16 @@ def main():
     torch.backends.cuda.matmul.allow_tf32 = True
 
     data_root = Path(args.data_root)
-    gt_root = Path(args.gt_root)
+    gt_root = Path(args.gt_root) if args.gt_root else data_root
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    use_tta = not args.no_tta
 
-    manifest = json.loads((gt_root / "kh23_master_manifest.json").read_text("utf-8"))
-    manifest_by_site = {r["site"]: r for r in manifest["sites"]}
-    train_sites = manifest["kh23_transfer_split_summary"]["train9_sites"]
-    eval_sites = manifest["kh23_transfer_split_summary"]["eval14_sites"]
-    all23_sites = [r["site"] for r in manifest["sites"]]
+    manifest_by_site, train_sites, eval_sites, all23_sites, n_tr, n_ev = _load_kh23_manifest(gt_root)
+    infer_sites = eval_sites if args.eval_only_sites else all23_sites
 
-    print(f"[KH23] Train9={len(train_sites)} sites ({manifest['kh23_transfer_split_summary']['train9_n_change']} events) | "
-          f"Eval14={len(eval_sites)} strictly unseen sites ({manifest['kh23_transfer_split_summary']['eval14_n_change']} events, 0 GW-train overlap)", flush=True)
+    print(f"[KH23] Train9={len(train_sites)} sites ({n_tr} events) | "
+          f"Eval14={len(eval_sites)} strictly unseen sites ({n_ev} events, 0 GW-train overlap)", flush=True)
 
     dino_dir, hf_dir = resolve_dinov3_and_hfdeps()
     model = WallTopoCD(
@@ -613,11 +676,13 @@ def main():
     model.load_state_dict(ck0["model"])
     print(f"[KH23] Loaded GW3633 WallTopoCD init from {args.init_ckpt}", flush=True)
 
-    # 1. Run Zero-Shot (S1) inference on all 23 sites under identical TTA protocol
+    # 1. Run Zero-Shot (S1) inference under identical protocol + Dual-View max fusion
     s1_dir_direct = out_dir / "preds_S1_zeroshot_direct_05x"
     s1_dir_pan = out_dir / "preds_S1_zeroshot_pan_05x"
-    run_inference_all23(model, data_root, all23_sites, mode="direct", out_maps_dir=s1_dir_direct, scale=0.5, batch_size=2, tta=True)
-    run_inference_all23(model, data_root, all23_sites, mode="pan_harmonized", out_maps_dir=s1_dir_pan, scale=0.5, batch_size=2, tta=True)
+    s1_dir_dual = out_dir / "preds_S1_zeroshot_dualfusion_05x"
+    run_inference_all23(model, data_root, infer_sites, mode="direct", out_maps_dir=s1_dir_direct, scale=0.5, batch_size=2, tta=use_tta)
+    run_inference_all23(model, data_root, infer_sites, mode="pan_harmonized", out_maps_dir=s1_dir_pan, scale=0.5, batch_size=2, tta=use_tta)
+    build_dualview_maps(s1_dir_direct, s1_dir_pan, s1_dir_dual, infer_sites)
     torch.cuda.empty_cache()
 
     # 2. Stage-3 Supervised High-Recall Fine-Tuning on KH-Train9 (directly from GW3633 WallTopoCD)
@@ -699,14 +764,16 @@ def main():
             print(f"[KH23-S3 Ep {ep:02d}/{args.epochs}] ({dt:.1f}s) loss={loss_sum/max(1,n_st):.4f} | "
                   f"val_kh_sim(EMA) F1={m_val['F1']:.4f} R={m_val['R']:.4f} FAR={m_val['FAR']:.4f}", flush=True)
 
-    # 3. Load fine-tuned EMA weights and run inference on ALL 23 sites (Direct & Pan)
+    # 3. Load fine-tuned EMA weights and run inference (Direct, Pan, Dual-View)
     torch.cuda.empty_cache()
     ck_s3 = torch.load(best_pt, map_location="cuda", weights_only=False)
     model.load_state_dict(ck_s3["model"])
     s3_dir_direct = out_dir / "preds_S3_kh23_direct_05x"
     s3_dir_pan = out_dir / "preds_S3_kh23_pan_05x"
-    run_inference_all23(model, data_root, all23_sites, mode="direct", out_maps_dir=s3_dir_direct, scale=0.5, batch_size=2, tta=True)
-    run_inference_all23(model, data_root, all23_sites, mode="pan_harmonized", out_maps_dir=s3_dir_pan, scale=0.5, batch_size=2, tta=True)
+    s3_dir_dual = out_dir / "preds_S3_kh23_dualfusion_05x"
+    run_inference_all23(model, data_root, infer_sites, mode="direct", out_maps_dir=s3_dir_direct, scale=0.5, batch_size=2, tta=use_tta)
+    run_inference_all23(model, data_root, infer_sites, mode="pan_harmonized", out_maps_dir=s3_dir_pan, scale=0.5, batch_size=2, tta=use_tta)
+    build_dualview_maps(s3_dir_direct, s3_dir_pan, s3_dir_dual, infer_sites)
 
     # 4. Quantitative evaluation on strictly unseen KH-Eval14
     summary_all = {"train_sites": train_sites, "eval_sites": eval_sites, "history": history, "methods": {}}
@@ -714,8 +781,10 @@ def main():
     for tag, mdir in [
         ("S1_ZeroShot_Direct", s1_dir_direct),
         ("S1_ZeroShot_Pan", s1_dir_pan),
+        ("S1_ZeroShot_DualFusion", s1_dir_dual),
         ("S3_KH23_Direct", s3_dir_direct),
         ("S3_KH23_Pan", s3_dir_pan),
+        ("S3_KH23_DualFusion", s3_dir_dual),
     ]:
         sw, det = evaluate_kh23_maps(mdir, gt_root, eval_sites, manifest_by_site)
         summary_all["methods"][tag] = {"sweep": sw, "detail_by_thr": det}

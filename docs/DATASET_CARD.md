@@ -35,15 +35,15 @@ This document specifies the data provenance, co-registration workflow, site-leve
 ```text
 GW3633_KH23_v1.0/GW3633/
 ├── metadata/
-│   ├── splits.csv                     # Master manifest for all 3,633 pairs (pair_id, split, site_hash, has_change, change_px, valid_px)
+│   ├── splits.csv                     # Master manifest for all 3,633 pairs (pair_id, filename, split, scene_anchor, has_change, change_px, ignore_px, valid_px, wall_t1_px, wall_t2_px; 278 scene anchors across 244 sites)
 │   ├── dataset_summary.json           # Machine-readable summary statistics and split integrity checks
 │   └── sha256_manifest.txt            # SHA-256 checksums for metadata and split files
 ├── list/
 │   ├── train.txt                      # 2,906 training pair filenames
 │   ├── test.txt                       # 727 held-out test pair filenames
 │   └── val.txt                        # Identical 727-pair alias for direct script compatibility
-├── A/                                 # 3,633 co-registered 512x512 T1 RGB tiles (*.png)
-├── B/                                 # 3,633 co-registered 512x512 T2 RGB tiles (*.png)
+├── A/                                 # 3,633 co-registered 512x512 T1 RGBA PNG tiles (RGB + alpha border NoData mask; loaders read RGB)
+├── B/                                 # 3,633 co-registered 512x512 T2 RGBA PNG tiles (RGB + alpha border NoData mask; loaders read RGB)
 ├── label/                             # 3,633 3-state change masks (0: bg, 127: change, 255: ignore/NoData)
 ├── label_A/                           # 3,633 single-date T1 9-px wall masks (0: bg, 127: wall, 255: ignore/NoData)
 └── label_B/                           # 3,633 single-date T2 9-px wall masks (0: bg, 127: wall, 255: ignore/NoData)
@@ -58,7 +58,7 @@ GW3633_KH23_v1.0/GW3633/
 | Property | Specification |
 | :--- | :--- |
 | **Co-Registration** | Two-stage automatic elastic alignment (LoRetta + RoMa v2 with positive Jacobian determinant constraint) refined by `744` manually digitized homologous GCPs via multi-scale Matérn-3/2 Gaussian Process interpolation: median wall alignment error reduced from `23.40 m` -> `5.45 m` -> `2.97 m` with zero topological folds |
-| **Mapped Change Inventory** | `98` expert-verified mapped change segments totaling `11,206.6 m` (`11.21 km`) and `35,277.7 m²` across six categories: Road Cutting (`29` / `2,331.1 m`), Village Encroachment (`27` / `3,073.3 m`), Natural Collapse & Gully Erosion (`26` / `4,251.1 m`), Farmland Leveling (`11` / `1,132.8 m`), Canopy Occlusion (`3` / `342.3 m`), and Other Disappearance (`2` / `76.0 m`) |
+| **Mapped Change Inventory** | `98` expert-verified mapped change segments totaling `11,206.6 m` (`11.21 km`) and `35,277.7 m²` across six categories: Road Cutting (`29` / `2,331.1 m`), Village Encroachment (`27` / `3,073.3 m`), Natural Collapse & Gully Erosion (`26` / `4,251.1 m`), Farmland Leveling (`11` / `1,132.8 m`), Canopy Occlusion (`3` / `342.3 m`), and Reservoir Inundation (`2` / `76.0 m`) |
 | **Spatial Splits** | **`KH-Train9`**: `9` corridors (`2` Beijing, `7` Hebei; `52` segments, `3.94 km`, reserved for cross-era fine-tuning); **`KH-Eval14`**: `14` corridors (`5` Beijing, `9` Hebei; `46` segments, `7.27 km`, spatially disjoint from `KH-Train9` and held out at the site level from GW3633 training sites) |
 | **Geolocation Stripping** | All exact WGS84 / projected XY coordinates, GeoTIFF spatial headers (`CRS`/`GeoTransform`), GeoJSON vectors, and instance lat/lon centroids are completely removed for cultural heritage site security; all KH23 imagery and annotations use local image pixel space (`[col, row]`) with scalar metric GSD (`px_m`) |
 | **Evaluation Protocol** | `0.5×` physical scale (`~0.52 m/px`), `512 × 512` sliding windows (stride `256`, 2D Hann blending), evaluated under `Direct`, `Pan`, and `Dual-View` inputs at $\theta = 0.15$ (plus $\theta = 0.25$) |

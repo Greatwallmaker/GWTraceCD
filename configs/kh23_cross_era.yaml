@@ -7,7 +7,17 @@ dataset:
 
 fine_tuning:
   epochs: 12
+  epoch_samples: 1200
+  micro_batch: 2
+  effective_batch_size: 16
+  lr_backbone: 1.0e-5
+  lr_head: 1.0e-4
+  weight_decay: 1.0e-4
+  ema_decay: 0.990
   pos_weight: 10.0
+  wall_hard_weight: 2.0
+  border_weight: 1.5
+  seed: 42
   epoch_sampling:
     kh_train9_ratio: 0.60
     gw3633_cross_sensor_aug_ratio: 0.40
