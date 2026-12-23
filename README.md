@@ -84,7 +84,7 @@ Monitoring narrow `3–12 px` Ming Great Wall ramparts across multi-temporal sub
 | ***Fine-Tuned:* WallTopoCD (Dual-View)** | **37/46 (80.4\%)** | **91.0\%** | **0.5189** | 0.1476 | 0.2564 | 1.09\% |
 | *Fine-Tuned:* WallTopoCD (Dual-View, $\theta=0.25$) | 36/46 (78.3\%) | 89.9\% | 0.4704 | 0.1529 | 0.2553 | 0.90\% |
 
-- Under a $\le 10\text{ m}$ operational screening tolerance on the same $\theta=0.15$ prediction map (`1.09%` flagged valid area), fine-tuned Dual-View WallTopoCD detects **39/46 (84.8%)** reference segments and **93.6%** length-weighted event recall.
+- Under a $\le 10\text{ m}$ operational screening tolerance (direct overlap or $\ge 12$ predicted pixels within a 10 m buffer) on the same $\theta=0.15$ prediction map (`1.09%` flagged valid area), fine-tuned Dual-View WallTopoCD detects **39/46 (84.8%)** reference segments and **93.6%** length-weighted event recall.
 
 ---
 
@@ -268,4 +268,4 @@ If you use **WallTopoCD**, **GW3633**, or **KH23** in your research, please cite
 
 - **Source Code:** Released under the [MIT License](LICENSE).
 - **Datasets & Annotations:** Released strictly for non-commercial academic research and cultural heritage conservation under `CC BY-NC-SA 4.0` and the bilingual [Data Use Agreement](docs/DATA_USE_AGREEMENT.md) via Hugging Face Gated Access (Manual Approval).
-- **Acknowledgements:** Our implementation builds upon [DINOv3](https://github.com/facebookresearch/dinov3) and [RoMa v2](https://github.com/Parskatt/RoMa), and evaluates public remote sensing data including [WRCD / UGRoadUpd](https://github.com/zhou-c-s/UGRoadUpd) and declassified USGS KH-9 Hexagon reconnaissance imagery.
+- **Acknowledgements:** Our implementation builds upon [DINOv3](https://github.com/facebookresearch/dinov3) and [RoMa v2](https://github.com/Parskatt/RoMaV2), and evaluates public remote sensing data including [WRCD](https://github.com/fightingMinty/Road-Change-Detection-Dataset) and declassified USGS KH-9 Hexagon reconnaissance imagery.

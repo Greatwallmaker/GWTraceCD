@@ -79,7 +79,7 @@ GW3633_KH23_v1.0/KH23/
 
 ## 3. External Public Benchmark (`WRCD`)
 
-We independently train and evaluate all models on the public **Wuhan Road Change Detection (WRCD / UGRoadUpd)** dataset (`1,960` sub-meter `512 × 512` Google Earth RGB pairs: `980` train, `980` test with `85.8%` unchanged test tiles, paired with binary road-change masks and single-date road masks). Users should obtain WRCD directly from its official release (<https://github.com/zhou-c-s/UGRoadUpd>).
+We independently train and evaluate all models on the public **Wuhan Road Change Detection (WRCD / UGRoadUpd)** dataset (`1,960` sub-meter `512 × 512` Google Earth RGB pairs: `980` train, `980` test with `85.8%` unchanged test tiles, paired with binary road-change masks and single-date road masks). Users should obtain WRCD directly from its official release (<https://github.com/fightingMinty/Road-Change-Detection-Dataset>).
 
 ---
 
@@ -89,4 +89,4 @@ We independently train and evaluate all models on the public **Wuhan Road Change
 2. **Buffered Centerline Agreement (ISPRS Linear-Feature Protocol):** 1-pixel morphological skeletons matched within a 4-pixel buffer yielding `CL_Comp`, `CL_Corr`, `CL_F1`, and the standard symmetric Wiedemann centerline quality `CL_IoU` $= \frac{\mathrm{CL\_Comp}\cdot\mathrm{CL\_Corr}}{\mathrm{CL\_Comp}+\mathrm{CL\_Corr}-\mathrm{CL\_Comp}\cdot\mathrm{CL\_Corr}}$.
 3. **Topological Connectivity:** 8-connected skeleton component count $N_{\mathrm{cc}}$ (GT: `379` on GW3633, `277` on WRCD) and longest connected component length $L_{\max}$ (GT: `563 px` on GW3633, `1,492 px` on WRCD).
 4. **Unchanged-Tile False-Alarm Rate (`UT-FAR`):** Proportion of completely unchanged test tiles (`465` in GW3633, `841` in WRCD) containing at least one predicted change pixel.
-5. **Cross-Era Screening (`KH-Eval14`):** Exact Event Recall ($\ge 8\text{ px}$ or $\ge 8\%$ polygon overlap), Length-Weighted Event Recall, $\le 10\text{ m}$ operational tolerance recall, `CL_Comp`, `Relax-F1`, `Relax-F2` ($\beta=2$), and `Flagged Area` (%).
+5. **Cross-Era Screening (`KH-Eval14`):** Exact Event Recall ($\ge 8\text{ px}$ or $\ge 8\%$ polygon overlap), Length-Weighted Event Recall, $\le 10\text{ m}$ operational tolerance recall (direct overlap or $\ge 12$ predicted pixels within 10 m), `CL_Comp`, `Relax-F1`, `Relax-F2` ($\beta=2$), and `Flagged Area` (%).
