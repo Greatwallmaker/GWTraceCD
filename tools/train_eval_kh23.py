@@ -587,6 +587,8 @@ def evaluate_kh23_maps(maps_dir: Path, gt_root: Path, eval_sites: list, manifest
         cl_c = cl_hit / max(1, cl_tot)
         flag_pct = 100.0 * pred_tot / max(1, valid_tot)
 
+        len_rec_ex_raw = len_hit_ex / max(1e-6, len_tot)
+        len_rec_10m_raw = len_hit_10m / max(1e-6, len_tot)
         row = {
             "thr": thr,
             "event_tot": inst_tot,
@@ -594,8 +596,8 @@ def evaluate_kh23_maps(maps_dir: Path, gt_root: Path, eval_sites: list, manifest
             "event_rec_exact": round(inst_hit_ex / max(1, inst_tot), 4),
             "event_hit_10m": inst_hit_10m,
             "event_rec_10m": round(inst_hit_10m / max(1, inst_tot), 4),
-            "len_rec_exact": round(len_hit_ex / max(1e-6, len_tot), 4),
-            "len_rec_10m": round(len_hit_10m / max(1e-6, len_tot), 4),
+            "len_rec_exact": round(len_rec_ex_raw, 6),
+            "len_rec_10m": round(len_rec_10m_raw, 6),
             "px_recall": round(rec, 4),
             "px_precision": round(prec, 4),
             "px_f1": round(f1, 4),
@@ -623,8 +625,8 @@ def evaluate_kh23_maps(maps_dir: Path, gt_root: Path, eval_sites: list, manifest
                 "hit_10m": ds["hit_10m"],
                 "rec_10m": round(ds["hit_10m"] / max(1, ds["n"]), 4),
                 "len_tot_m": round(ds["len_tot"], 1),
-                "len_rec_exact": round(ds["len_ex"] / max(1e-6, ds["len_tot"]), 4),
-                "len_rec_10m": round(ds["len_10m"] / max(1e-6, ds["len_tot"]), 4),
+                "len_rec_exact": round(ds["len_ex"] / max(1e-6, ds["len_tot"]), 6),
+                "len_rec_10m": round(ds["len_10m"] / max(1e-6, ds["len_tot"]), 6),
             })
         detail_by_thr[str(thr)] = {"drivers": drv_list, "sites": site_rows}
 
@@ -637,10 +639,14 @@ def main():
     ap.add_argument("--gt_root", default="", help="Optional separate KH23 ground-truth root (defaults to --data_root).")
     ap.add_argument("--cache_dir", default="./caches/gw3633", help="GW3633 memmap cache directory for cross-sensor replay.")
     ap.add_argument("--init_ckpt", required=True, help="Path to GW3633 pretrained checkpoint (best.pt).")
+    ap.add_argument("--backbone_dir", default=None, help="Optional path to DINOv3 ViT-L/16 (SAT-493M) weights (overrides WALLTOPOCD_DINOV3_SAT_DIR).")
     ap.add_argument("--out_dir", default="./outputs/kh23_stage3", help="Output directory for checkpoints, probability maps, and metrics.")
     ap.add_argument("--epochs", type=int, default=12)
     ap.add_argument("--micro_batch", type=int, default=2)
     ap.add_argument("--eff_batch", type=int, default=16)
+    ap.add_argument("--val_batch_size", type=int, default=8, help="Batch size for simulated cross-sensor validation.")
+    ap.add_argument("--infer_batch_size", type=int, default=6, help="Batch size for sliding-window KH23 corridor inference.")
+    ap.add_argument("--val_every_epoch", action="store_true", help="Run val_kh_sim after every epoch (default: final epoch only, matching paper runs).")
     ap.add_argument("--lr_backbone", type=float, default=1e-5)
     ap.add_argument("--lr_head", type=float, default=1e-4)
     ap.add_argument("--pos_weight", type=float, default=10.0)
@@ -667,7 +673,7 @@ def main():
     print(f"[KH23] Train9={len(train_sites)} corridors ({n_tr} events) | "
           f"Eval14={len(eval_sites)} held-out evaluation corridors ({n_ev} events)", flush=True)
 
-    dino_dir, hf_dir = resolve_dinov3_and_hfdeps()
+    dino_dir, hf_dir = resolve_dinov3_and_hfdeps(args.backbone_dir)
     model = WallTopoCD(
         dinov3_dir=dino_dir, hfdeps_dir=hf_dir,
         use_ab_labels=True, unfreeze_last_n=6, dino_img_size=512, bsc_radius=2,
@@ -680,8 +686,8 @@ def main():
     s1_dir_direct = out_dir / "preds_S1_zeroshot_direct_05x"
     s1_dir_pan = out_dir / "preds_S1_zeroshot_pan_05x"
     s1_dir_dual = out_dir / "preds_S1_zeroshot_dualfusion_05x"
-    run_inference_all23(model, data_root, infer_sites, mode="direct", out_maps_dir=s1_dir_direct, scale=0.5, batch_size=2, tta=use_tta)
-    run_inference_all23(model, data_root, infer_sites, mode="pan_harmonized", out_maps_dir=s1_dir_pan, scale=0.5, batch_size=2, tta=use_tta)
+    run_inference_all23(model, data_root, infer_sites, mode="direct", out_maps_dir=s1_dir_direct, scale=0.5, batch_size=args.infer_batch_size, tta=use_tta)
+    run_inference_all23(model, data_root, infer_sites, mode="pan_harmonized", out_maps_dir=s1_dir_pan, scale=0.5, batch_size=args.infer_batch_size, tta=use_tta)
     build_dualview_maps(s1_dir_direct, s1_dir_pan, s1_dir_dual, infer_sites)
     torch.cuda.empty_cache()
 
@@ -746,7 +752,10 @@ def main():
 
             ema.apply_shadow(model)
             torch.cuda.empty_cache()
-            m_val = evaluate(model, val_kh, batch_size=2)
+            if args.val_every_epoch or ep == args.epochs:
+                m_val = evaluate(model, val_kh, batch_size=args.val_batch_size)
+            else:
+                m_val = {"F1": 0.0, "R": 0.0, "FAR": 0.0}
             if ep == args.epochs:
                 torch.save({
                     "model": model.state_dict(),
@@ -771,8 +780,8 @@ def main():
     s3_dir_direct = out_dir / "preds_S3_kh23_direct_05x"
     s3_dir_pan = out_dir / "preds_S3_kh23_pan_05x"
     s3_dir_dual = out_dir / "preds_S3_kh23_dualfusion_05x"
-    run_inference_all23(model, data_root, infer_sites, mode="direct", out_maps_dir=s3_dir_direct, scale=0.5, batch_size=2, tta=use_tta)
-    run_inference_all23(model, data_root, infer_sites, mode="pan_harmonized", out_maps_dir=s3_dir_pan, scale=0.5, batch_size=2, tta=use_tta)
+    run_inference_all23(model, data_root, infer_sites, mode="direct", out_maps_dir=s3_dir_direct, scale=0.5, batch_size=args.infer_batch_size, tta=use_tta)
+    run_inference_all23(model, data_root, infer_sites, mode="pan_harmonized", out_maps_dir=s3_dir_pan, scale=0.5, batch_size=args.infer_batch_size, tta=use_tta)
     build_dualview_maps(s3_dir_direct, s3_dir_pan, s3_dir_dual, infer_sites)
 
     # 4. Quantitative evaluation on strictly unseen KH-Eval14

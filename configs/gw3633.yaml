@@ -32,6 +32,9 @@ training:
   ema_decay: 0.994
   micro_shift_px: 2.5
   seed: 3407
+  val_interval: 3
+  val_dense_from: 12
+  ema_val_from: 12
   eval_threshold: 0.5
 
 loss:

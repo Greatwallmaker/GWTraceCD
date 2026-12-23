@@ -165,7 +165,7 @@ export WALLTOPOCD_WRCD_ROOT=./data/WRCD/data
 python tools/build_caches.py --dataset gw3633 --data_dir "$WALLTOPOCD_GW3633_ROOT" --cache_dir ./caches/gw3633
 python tools/build_caches.py --dataset wrcd   --data_dir "$WALLTOPOCD_WRCD_ROOT"   --cache_dir ./caches/wrcd
 
-# (b) Train full WallTopoCD on GW3633 (or omit --use_ab_labels for BCD-only; add --disable_bsc/--disable_oacp/--disable_dad for ablations)
+# (b) Train full WallTopoCD on GW3633 (or omit --use_ab_labels for Change-only; add --disable_bsc/--disable_oacp/--disable_dad for ablations)
 python tools/train_walltopocd.py \
     --run_name gw3633_walltopocd \
     --gt_mode gw3633 \
@@ -176,7 +176,8 @@ python tools/train_walltopocd.py \
     --dataset_root "$WALLTOPOCD_GW3633_ROOT" \
     --out_dir ./outputs/gw3633_walltopocd \
     --epochs 30 --micro_batch 2 --eff_batch 16 \
-    --epoch_samples 2096 --micro_shift_px 2.5 --seed 3407
+    --epoch_samples 2096 --micro_shift_px 2.5 --seed 3407 \
+    --val_interval 3 --val_dense_from 12 --ema_val_from 12
 
 # (c) Train WallTopoCD on external WRCD public road benchmark
 python tools/train_walltopocd.py \
@@ -203,10 +204,12 @@ python tools/train_eval_kh23.py \
     --data_root "$WALLTOPOCD_KH23_ROOT" \
     --cache_dir ./caches/gw3633 \
     --init_ckpt ./outputs/gw3633_walltopocd/runs/gw3633_walltopocd/best.pt \
+    --backbone_dir "$WALLTOPOCD_DINOV3_SAT_DIR" \
     --out_dir ./outputs/kh23_stage3 \
-    --epochs 12 --micro_batch 2 --eff_batch 16
+    --epochs 12 --micro_batch 2 --eff_batch 16 \
+    --seed 42 --eval_only_sites
 
-# (f) Streaming 2D Hann-windowed full-scene inference on unseen modern corridors
+# (f) Streaming 2D Hann-windowed full-scene inference on unseen modern corridors (add --gt_mask for 256x256 block-level evaluation)
 python tools/infer_full_scene.py \
     --img_t1 /path/to/t1.tif \
     --img_t2 /path/to/t2.tif \
@@ -214,6 +217,8 @@ python tools/infer_full_scene.py \
     --backbone_dir "$WALLTOPOCD_DINOV3_SAT_DIR" \
     --out_dir ./outputs/corridor_pred
 ```
+
+> **Reproducibility notes:** (i) The files in `configs/*.yaml` are human-readable hyperparameter summaries; all scripts are driven directly by CLI flags. (ii) Always use a fresh `--run_name` or `--out_dir` when changing ablation settings because `train_walltopocd.py` auto-resumes existing `last.pt` checkpoints and `train_eval_kh23.py` skips existing `.npz` probability maps. (iii) For ablation variants on GW3633 and WRCD, Change-only (`omit --use_ab_labels`), BSD/AOPF sensitivity runs (`--bsc_radius 1/3`, `--disable_bsc_null`, `--oacp_2axis_only`, `--oacp_diag_only`, `--disable_oacp_ori_route`), and frozen-backbone ablations (`--unfreeze_last_n 0`, with `--backbone_type sam3 --backbone_img_size 1008` for SAM 3 ViT trunk weights) were run with `--seed 42` (`--val_interval 1 --val_dense_from 1 --ema_val_from 6`); progressive component ablations ID 1--3 used `--val_interval 3 --val_dense_from 18 --ema_val_from 15`.
 
 ---
 
