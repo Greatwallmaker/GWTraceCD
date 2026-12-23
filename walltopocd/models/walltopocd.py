@@ -12,6 +12,7 @@ Principled Algorithmic Fixes over v2:
   2. Gentle Support Prior Gating (`0.75 + 0.25 * U_s`): prevents imperfect wall masks from
      over-attenuating faint true wall changes while retaining linear corridor focus.
 """
+from contextlib import nullcontext
 import math
 import sys
 import torch
@@ -822,7 +823,7 @@ class WallTopoCD(nn.Module):
             gh, gw = H // self.patch_size, W // self.patch_size
 
         B2 = x_bb.shape[0]
-        ctx = torch.no_grad() if self.backbone_frozen else torch.enable_grad()
+        ctx = torch.no_grad() if self.backbone_frozen else nullcontext()
         if self.backbone_type == "dummy":
             with ctx:
                 raw_taps = self.backbone(x_bb)

@@ -664,8 +664,8 @@ def main():
     manifest_by_site, train_sites, eval_sites, all23_sites, n_tr, n_ev = _load_kh23_manifest(gt_root)
     infer_sites = eval_sites if args.eval_only_sites else all23_sites
 
-    print(f"[KH23] Train9={len(train_sites)} sites ({n_tr} events) | "
-          f"Eval14={len(eval_sites)} strictly unseen sites ({n_ev} events, 0 GW-train overlap)", flush=True)
+    print(f"[KH23] Train9={len(train_sites)} corridors ({n_tr} events) | "
+          f"Eval14={len(eval_sites)} held-out evaluation corridors ({n_ev} events)", flush=True)
 
     dino_dir, hf_dir = resolve_dinov3_and_hfdeps()
     model = WallTopoCD(

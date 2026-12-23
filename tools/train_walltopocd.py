@@ -310,7 +310,7 @@ def main():
     ap.add_argument("--lr_backbone", type=float, default=3e-5)
     ap.add_argument("--unfreeze_last_n", type=int, default=6)
     ap.add_argument("--dino_img_size", type=int, default=512)
-    ap.add_argument("--backbone_type", choices=("dinov3_sat", "dinov3_lvd", "sam3"), default="dinov3_sat")
+    ap.add_argument("--backbone_type", choices=("dinov3_sat", "dinov3_lvd", "sam3", "dummy"), default="dinov3_sat")
     ap.add_argument("--backbone_dir", default=None)
     ap.add_argument("--backbone_img_size", type=int, default=0)
     ap.add_argument("--pos_weight", type=float, default=6.0)
