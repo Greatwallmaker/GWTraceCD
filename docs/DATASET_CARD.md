@@ -1,8 +1,8 @@
 # Dataset Card: GW3633, KH23, and External WRCD Benchmark
 
-This document specifies the data provenance, co-registration workflow, site-level partitioning, directory schema, and unified evaluation metrics for **GW3633** and **KH23** (**KH-Train9** / **KH-Eval14**), alongside the external public urban road benchmark (**WRCD**) evaluated in **WallTopoCD**.
+This document specifies the data provenance, co-registration workflow, site-level partitioning, directory schema, and unified evaluation metrics for **GW3633** and **KH23** (**KH-Train9** / **KH-Eval14**), alongside the external public urban road benchmark (**WRCD**) evaluated in **GWTraceCD**.
 
-- **Official Code Repository:** <https://github.com/Greatwallmaker/WallTopoCD>
+- **Official Code Repository:** <https://github.com/Greatwallmaker/GWTraceCD>
 - **Hugging Face Gated Dataset Portal:** <https://huggingface.co/datasets/TanWeiJie123/GW3633-KH23>
 - **Permanent DataCite DOI:** [`10.57967/hf/12488`](https://doi.org/10.57967/hf/12488)
 - **Access Policy:** Controlled non-commercial academic and cultural heritage conservation access via **Hugging Face Gated Access (Manual Approval)** (`CC BY-NC-SA 4.0` + bilingual [DATA_USE_AGREEMENT.md](DATA_USE_AGREEMENT.md)). Access requests will be approved **only after the associated paper is formally published** (requests submitted before publication will not be approved).
@@ -83,10 +83,10 @@ We independently train and evaluate all models on the public **Wuhan Road Change
 
 ---
 
-## 4. Unified Evaluation Metrics (`walltopocd/utils/eval_metrics.py`)
+## 4. Unified Evaluation Metrics (`gwtracecd/utils/eval_metrics.py`)
 
 1. **Pixel-Wise Detection Accuracy:** Foreground `F1`, change-class $\mathrm{IoU}_1$, and 4-pixel boundary-relaxed `Relax-F1`.
 2. **Buffered Centerline Agreement (ISPRS Linear-Feature Protocol):** 1-pixel morphological skeletons matched within a 4-pixel buffer yielding `CL_Comp`, `CL_Corr`, `CL_F1`, and the standard symmetric Wiedemann centerline quality `CL_IoU` $= \frac{\mathrm{CL\_Comp}\cdot\mathrm{CL\_Corr}}{\mathrm{CL\_Comp}+\mathrm{CL\_Corr}-\mathrm{CL\_Comp}\cdot\mathrm{CL\_Corr}}$.
 3. **Topological Connectivity:** 8-connected skeleton component count $N_{\mathrm{cc}}$ (GT: `379` on GW3633, `277` on WRCD) and longest connected component length $L_{\max}$ (GT: `563 px` on GW3633, `1,492 px` on WRCD).
 4. **Unchanged-Tile False-Alarm Rate (`UT-FAR`):** Proportion of completely unchanged test tiles (`465` in GW3633, `841` in WRCD) containing at least one predicted change pixel.
-5. **Cross-Era Screening (`KH-Eval14`):** Exact Event Recall ($\ge 8\text{ px}$ or $\ge 8\%$ polygon overlap), Length-Weighted Event Recall, $\le 10\text{ m}$ operational tolerance recall (direct overlap or $\ge 12$ predicted pixels within 10 m), `CL_Comp`, `Relax-F1`, `Relax-F2` ($\beta=2$), and `Flagged Area` (%).
+5. **Cross-Era Screening (`KH-Eval14`):** Exact Event Recall ($\ge 8\text{ px}$ or $\ge 8\%$ polygon overlap), Length-Weighted Event Recall, $\le 10\text{ m}$ relaxed tolerance recall (direct overlap or $\ge 12$ predicted pixels within 10 m), `CL_Comp`, `Relax-F1`, `Relax-F2` ($\beta=2$), and `Flagged Area` (%).

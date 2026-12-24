@@ -1,11 +1,11 @@
-"""Zero-Download Verification & Quick-Look Sample Renderer for WallTopoCD.
+"""Zero-Download Verification & Quick-Look Sample Renderer for GWTraceCD.
 
 Verifies:
-  1. Core package imports (`WallTopoCD`, `WallTopoCriterion`, `eval_metrics`).
-  2. End-to-end forward + Topology-Aware Loss (TAL) computation for BOTH full WallTopoCD
-     (with single-date wall/orientation priors) and the BCD-only variant using a lightweight
+  1. Core package imports (`GWTraceCD`, `GWTraceCriterion`, `eval_metrics`).
+  2. End-to-end forward + Topology-Aware Loss (TAL) computation for BOTH full GWTraceCD
+     (with single-date wall/orientation priors) and the Change-only variant using a lightweight
      dummy semantic stub (`backbone_type="dummy"`, zero weight download required).
-  3. Unified 4-family Wiedemann centerline evaluator (`walltopocd.utils.eval_metrics`)
+  3. Unified 4-family Wiedemann centerline evaluator (`gwtracecd.utils.eval_metrics`)
      sanity check on the bundled anonymized sample tiles.
   4. Renders 4-panel quick-look previews (T1, T2, Single-Date Wall Masks, GT Change Overlay)
      for all bundled anonymized GW3633 sample tiles in `sample_data/` -> `outputs/previews/`.
@@ -31,12 +31,12 @@ import torch
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
-from walltopocd.models import WallTopoCD, WallTopoCriterion  # noqa: E402
-from walltopocd.utils.eval_metrics import compute_metrics_for_dir  # noqa: E402
+from gwtracecd.models import GWTraceCD, GWTraceCriterion  # noqa: E402
+from gwtracecd.utils.eval_metrics import compute_metrics_for_dir  # noqa: E402
 
 
 def verify_model_and_loss():
-    print("[1/3] Verifying WallTopoCD architecture & TAL loss forward pass ...")
+    print("[1/3] Verifying GWTraceCD architecture & TAL loss forward pass ...")
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     img_a = torch.rand(1, 3, 512, 512, device=device)
@@ -47,13 +47,13 @@ def verify_model_and_loss():
     valid = torch.ones(1, 1, 512, 512, device=device)
 
     for use_ab in (True, False):
-        net = WallTopoCD(
+        net = GWTraceCD(
             dinov3_dir=None,
             backbone_type="dummy",
             use_ab_labels=use_ab,
             unfreeze_last_n=0,
         ).to(device).eval()
-        crit = WallTopoCriterion(use_ab_labels=use_ab, use_cldice=True).to(device)
+        crit = GWTraceCriterion(use_ab_labels=use_ab, use_cldice=True).to(device)
         n_dec = sum(p.numel() for n, p in net.named_parameters() if not n.startswith("backbone.")) / 1e6
 
         with torch.no_grad():
@@ -74,7 +74,7 @@ def verify_model_and_loss():
             assert out["logit_dis"].shape == (1, 1, 512, 512)
             assert out["logit_app"].shape == (1, 1, 512, 512)
             assert out["ori_A"].shape == (1, 2, 128, 128)
-        tag = "Full (Single-Date Priors)" if use_ab else "BCD-only"
+        tag = "Full (Single-Date Priors)" if use_ab else "Change-only"
         print(
             f"  PASS {tag:26s} | Decoder/Detail Params={n_dec:.2f} M | "
             f"logit_chg={tuple(out['logit_chg'].shape)} | TAL loss={loss_val:.4f}"
@@ -176,4 +176,4 @@ if __name__ == "__main__":
     verify_model_and_loss()
     verify_evaluator()
     render_sample_previews()
-    print("\nAll WallTopoCD verification checks passed.")
+    print("\nAll GWTraceCD verification checks passed.")

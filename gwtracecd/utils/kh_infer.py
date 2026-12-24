@@ -22,14 +22,14 @@ import scipy.ndimage as ndi
 import tifffile
 import torch
 
-from walltopocd.models import WallTopoCD
+from gwtracecd.models import GWTraceCD
 
 
 def resolve_dinov3_and_hfdeps(backbone_dir: str = None):
-    dino_dir = backbone_dir or os.environ.get("WALLTOPOCD_DINOV3_SAT_DIR") or os.environ.get("WALLTOPOCD_DINOV3_DIR")
-    hf_dir = os.environ.get("WALLTOPOCD_HFDEPS_DIR") or None
+    dino_dir = backbone_dir or os.environ.get("GWTRACECD_DINOV3_SAT_DIR") or os.environ.get("GWTRACECD_DINOV3_DIR")
+    hf_dir = os.environ.get("GWTRACECD_HFDEPS_DIR") or None
     if not dino_dir or not Path(dino_dir).exists():
-        raise FileNotFoundError("Set WALLTOPOCD_DINOV3_SAT_DIR or pass --backbone_dir to DINOv3 ViT-L/16 (SAT-493M).")
+        raise FileNotFoundError("Set GWTRACECD_DINOV3_SAT_DIR or pass --backbone_dir to DINOv3 ViT-L/16 (SAT-493M).")
     return dino_dir, hf_dir
 
 
@@ -421,7 +421,7 @@ def main():
     torch.backends.cuda.matmul.allow_tf32 = True
 
     dino_dir, hf_dir = resolve_dinov3_and_hfdeps()
-    model = WallTopoCD(
+    model = GWTraceCD(
         dinov3_dir=dino_dir,
         hfdeps_dir=hf_dir,
         use_ab_labels=True,

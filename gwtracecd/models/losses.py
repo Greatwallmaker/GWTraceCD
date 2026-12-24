@@ -1,4 +1,4 @@
-"""Metric-Aligned Losses (v3) for WallTopoCD: Unbiased Soft-clDice & Calibrated Hard-Wall/Halo.
+"""Metric-Aligned Losses (v3) for GWTraceCD: Unbiased Soft-clDice & Calibrated Hard-Wall/Halo.
 
 Principled fixes over v2:
   1. Eliminates max_pool2d GT dilation bias in SoftClDiceLoss: downsamples BOTH prob and GT
@@ -140,7 +140,7 @@ def orientation_cosine_loss(pred_ori: torch.Tensor, gt_ori: torch.Tensor, ori_w:
     return ((1.0 - cos) * w).sum() / w.sum().clamp_min(1.0)
 
 
-class WallTopoCriterion(nn.Module):
+class GWTraceCriterion(nn.Module):
     """Unified calibrated MATL loss supporting both Pure (BCD) and SCD modes."""
     def __init__(
         self,

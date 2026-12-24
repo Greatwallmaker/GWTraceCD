@@ -1,4 +1,4 @@
-# WallTopoCD cross-era fine-tuning & evaluation on KH23 (1972-1974 KH-9 -> modern RGB)
+# GWTraceCD cross-era fine-tuning & evaluation on KH23 (1972-1974 KH-9 -> modern RGB)
 dataset:
   name: KH23
   train_corridors: 9   # KH-Train9 (52 change segments, 3.94 km)

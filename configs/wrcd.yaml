@@ -1,4 +1,4 @@
-# WallTopoCD configuration on WRCD (Wuhan Road Change Detection public benchmark)
+# GWTraceCD configuration on WRCD (Wuhan Road Change Detection public benchmark)
 dataset:
   name: WRCD
   gt_mode: binary255

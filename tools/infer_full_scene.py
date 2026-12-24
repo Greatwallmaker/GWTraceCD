@@ -1,4 +1,4 @@
-"""Streaming 2D Hann-Windowed Full-Scene Corridor Inference for WallTopoCD.
+"""Streaming 2D Hann-Windowed Full-Scene Corridor Inference for GWTraceCD.
 
 Performs overlapping 512x512 sliding-window inference (default stride 256 px) with 2D Hann
 probability blending on co-registered bitemporal corridor orthophotos, outputting unified change
@@ -9,7 +9,7 @@ Usage:
     python tools/infer_full_scene.py \
         --img_t1 path/to/t1.tif \
         --img_t2 path/to/t2.tif \
-        --ckpt path/to/walltopocd_best.pt \
+        --ckpt path/to/gwtracecd_best.pt \
         --backbone_dir /path/to/dinov3-vitl16-pretrain-sat493m \
         --out_dir outputs/corridor_pred
 """
@@ -29,7 +29,7 @@ from PIL import Image
 Image.MAX_IMAGE_PIXELS = None
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from walltopocd.models import WallTopoCD
+from gwtracecd.models import GWTraceCD
 
 
 def make_hann_2d(win: int = 512) -> np.ndarray:
@@ -190,7 +190,7 @@ def evaluate_full_scene_blocks(
 
 
 def load_checkpoint_into_model(model: torch.nn.Module, ckpt_path: Path, device: torch.device):
-    """Load training/EMA checkpoint dict into WallTopoCD, failing loudly if decoder weights are missing."""
+    """Load training/EMA checkpoint dict into GWTraceCD, failing loudly if decoder weights are missing."""
     ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
     if isinstance(ckpt, dict):
         sd = (
@@ -213,12 +213,12 @@ def load_checkpoint_into_model(model: torch.nn.Module, ckpt_path: Path, device: 
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Sliding-window 2D Hann-blended corridor inference for WallTopoCD.")
+    ap = argparse.ArgumentParser(description="Sliding-window 2D Hann-blended corridor inference for GWTraceCD.")
     ap.add_argument("--img_t1", type=Path, required=True)
     ap.add_argument("--img_t2", type=Path, required=True)
     ap.add_argument("--ckpt", type=Path, required=True)
     ap.add_argument("--backbone_type", type=str, default="dinov3_sat", choices=("dinov3_sat", "dinov3_lvd", "sam3", "dummy"))
-    ap.add_argument("--backbone_dir", type=str, default=os.environ.get("WALLTOPOCD_DINOV3_SAT_DIR", ""))
+    ap.add_argument("--backbone_dir", type=str, default=os.environ.get("GWTRACECD_DINOV3_SAT_DIR", ""))
     ap.add_argument("--out_dir", type=Path, default=Path("outputs/corridor_pred"))
     ap.add_argument("--win", type=int, default=512)
     ap.add_argument("--stride", type=int, default=256)
@@ -230,7 +230,7 @@ def main():
     args = ap.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model = WallTopoCD(
+    model = GWTraceCD(
         dinov3_dir=args.backbone_dir or None,
         backbone_type=args.backbone_type,
         use_ab_labels=(not args.change_only),

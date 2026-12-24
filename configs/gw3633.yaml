@@ -1,4 +1,4 @@
-# WallTopoCD primary configuration on GW3633 (3,633 co-registered Ming Great Wall pairs)
+# GWTraceCD primary configuration on GW3633 (3,633 co-registered Ming Great Wall pairs)
 dataset:
   name: GW3633
   gt_mode: gw3633

@@ -1,4 +1,4 @@
-"""Unified Trainer & Evaluator for WallTopoCD v2 (Clean Architecture + Isolated Ablations).
+"""Unified Trainer & Evaluator for GWTraceCD v2 (Clean Architecture + Isolated Ablations).
 
 Supports BOTH datasets under locked official protocols:
   - Great Wall 3,633 (`--gt_mode gw3633`, expected_count=727)
@@ -21,23 +21,23 @@ from torch.utils.data import DataLoader, Dataset
 
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from walltopocd.models import WallTopoCD, WallTopoCriterion
+from gwtracecd.models import GWTraceCD, GWTraceCriterion
 
 
 def resolve_dinov3_and_hfdeps(backbone_type: str = "dinov3_sat", backbone_dir: str = None):
     env_map = {
-        "dinov3_sat": "WALLTOPOCD_DINOV3_SAT_DIR",
-        "dinov3_lvd": "WALLTOPOCD_DINOV3_LVD_DIR",
-        "sam3": "WALLTOPOCD_SAM3_PATH",
+        "dinov3_sat": "GWTRACECD_DINOV3_SAT_DIR",
+        "dinov3_lvd": "GWTRACECD_DINOV3_LVD_DIR",
+        "sam3": "GWTRACECD_SAM3_PATH",
     }
-    hf_dir = os.environ.get("WALLTOPOCD_HFDEPS_DIR") or None
-    bb_dir = backbone_dir or os.environ.get(env_map.get(backbone_type, ""), "") or os.environ.get("WALLTOPOCD_DINOV3_DIR", "")
+    hf_dir = os.environ.get("GWTRACECD_HFDEPS_DIR") or None
+    bb_dir = backbone_dir or os.environ.get(env_map.get(backbone_type, ""), "") or os.environ.get("GWTRACECD_DINOV3_DIR", "")
     if backbone_type == "dummy":
         return None, None
     if not bb_dir or not os.path.exists(bb_dir):
         raise FileNotFoundError(
             f"Pretrained weights for '{backbone_type}' not found. "
-            f"Pass --backbone_dir or set {env_map.get(backbone_type, 'WALLTOPOCD_DINOV3_DIR')}."
+            f"Pass --backbone_dir or set {env_map.get(backbone_type, 'GWTRACECD_DINOV3_DIR')}."
         )
     return bb_dir, hf_dir
 
@@ -72,7 +72,7 @@ def _shift_img_and_mask(img: np.ndarray, mask: np.ndarray, dx: float, dy: float)
     return img_s, m_s
 
 
-class WallTopoDataset(Dataset):
+class GWTraceDataset(Dataset):
     def __init__(
         self,
         cache_dir: str,
@@ -224,7 +224,7 @@ class ModelEMA:
 
 
 @torch.inference_mode()
-def evaluate_split(model, dataset: WallTopoDataset, batch_size: int, tta: bool = False, export_dir: str = None, thr: float = 0.5):
+def evaluate_split(model, dataset: GWTraceDataset, batch_size: int, tta: bool = False, export_dir: str = None, thr: float = 0.5):
     model.eval()
     loader = DataLoader(dataset, batch_size=batch_size, shuffle=False, num_workers=4, pin_memory=True)
     if export_dir:
@@ -300,7 +300,7 @@ def main():
     ap.add_argument("--cache_dir", default=None, help="Explicit cache directory (overrides <work_dir>/cache).")
     ap.add_argument("--dataset_root", default=None, help="Explicit dataset root for post-training unified eval.")
     ap.add_argument("--out_dir", default=None)
-    ap.add_argument("--run_name", default="walltopocd_run")
+    ap.add_argument("--run_name", default="gwtracecd_run")
     ap.add_argument("--gt_mode", choices=("gw3633", "binary255"), required=True)
     ap.add_argument("--use_ab_labels", action="store_true")
     ap.add_argument("--epochs", type=int, default=30)
@@ -358,7 +358,7 @@ def main():
     pred_dir.mkdir(parents=True, exist_ok=True)
 
     dino_dir, hf_dir = resolve_dinov3_and_hfdeps(args.backbone_type, args.backbone_dir)
-    model = WallTopoCD(
+    model = GWTraceCD(
         dinov3_dir=dino_dir,
         hfdeps_dir=hf_dir,
         use_ab_labels=args.use_ab_labels,
@@ -407,7 +407,7 @@ def main():
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_lambda)
     ema = ModelEMA(model, decay=0.994)
 
-    criterion = WallTopoCriterion(
+    criterion = GWTraceCriterion(
         use_ab_labels=args.use_ab_labels,
         use_cldice=(not args.disable_cldice),
         pos_weight=args.pos_weight,
@@ -419,12 +419,12 @@ def main():
         use_ori_loss=(not args.disable_oacp_ori_route) and (not args.disable_oacp),
     ).cuda()
 
-    train_ds = WallTopoDataset(
+    train_ds = GWTraceDataset(
         str(cache_dir), "train", use_ab_labels=args.use_ab_labels, augment=True,
         balanced_pos_ratio=args.balanced_pos_ratio, epoch_samples=args.epoch_samples,
         micro_shift_px=args.micro_shift_px, seed=args.seed,
     )
-    val_ds = WallTopoDataset(
+    val_ds = GWTraceDataset(
         str(cache_dir), "val", use_ab_labels=args.use_ab_labels, augment=False, seed=args.seed,
     )
 

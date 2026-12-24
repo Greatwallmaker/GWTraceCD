@@ -1,4 +1,4 @@
-"""WallTopoCD v3 (Pure Algorithmic Edition — Zero Engineering Tricks):
+"""GWTraceCD v3 (Pure Algorithmic Edition — Zero Engineering Tricks):
 Bi-Temporal Wall-Support Decoupled, Shift-Tolerant & Orientation-Topology Change Network.
 
 Principled Algorithmic Fixes over v2:
@@ -566,7 +566,7 @@ class _DummyViTBackbone(nn.Module):
         return outs
 
 
-class WallTopoCD(nn.Module):
+class GWTraceCD(nn.Module):
     def __init__(
         self,
         dinov3_dir: str = None,

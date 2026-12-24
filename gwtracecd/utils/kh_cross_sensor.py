@@ -1,4 +1,4 @@
-"""Stage 2: Strict Zero-Shot Cross-Era / Cross-Sensor Adaptation (WallTopoCD-CrossSensor).
+"""Stage 2: Strict Zero-Shot Cross-Era / Cross-Sensor Adaptation (GWTraceCD-CrossSensor).
 
 ZERO KeyHole leakage: trains EXCLUSIVELY on the GW3633 training split, starting from
 locked `v3_full/best.pt`, by applying realistic 1970s KH-9 panchromatic film degradation
@@ -22,14 +22,14 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader, Dataset
 
-from walltopocd.models import WallTopoCD, WallTopoCriterion
+from gwtracecd.models import GWTraceCD, GWTraceCriterion
 
 
 def resolve_dinov3_and_hfdeps(backbone_dir: str = None):
-    dino_dir = backbone_dir or os.environ.get("WALLTOPOCD_DINOV3_SAT_DIR") or os.environ.get("WALLTOPOCD_DINOV3_DIR")
-    hf_dir = os.environ.get("WALLTOPOCD_HFDEPS_DIR") or None
+    dino_dir = backbone_dir or os.environ.get("GWTRACECD_DINOV3_SAT_DIR") or os.environ.get("GWTRACECD_DINOV3_DIR")
+    hf_dir = os.environ.get("GWTRACECD_HFDEPS_DIR") or None
     if not dino_dir or not os.path.exists(dino_dir):
-        raise FileNotFoundError("Set WALLTOPOCD_DINOV3_SAT_DIR or pass --backbone_dir to DINOv3 ViT-L/16 (SAT-493M).")
+        raise FileNotFoundError("Set GWTRACECD_DINOV3_SAT_DIR or pass --backbone_dir to DINOv3 ViT-L/16 (SAT-493M).")
     return dino_dir, hf_dir
 
 
@@ -343,7 +343,7 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
 
     dino_dir, hf_dir = resolve_dinov3_and_hfdeps()
-    model = WallTopoCD(
+    model = GWTraceCD(
         dinov3_dir=dino_dir,
         hfdeps_dir=hf_dir,
         use_ab_labels=True,
@@ -386,7 +386,7 @@ def main():
 
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_lambda)
     ema = ModelEMA(model, decay=0.992)
-    criterion = WallTopoCriterion(
+    criterion = GWTraceCriterion(
         use_ab_labels=True, use_cldice=True, pos_weight=6.0,
         wall_hard_weight=1.8, border_weight=1.5, cldice_weight=0.08, cldice_iters=3, use_ori_loss=True,
     ).cuda()

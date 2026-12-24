@@ -60,7 +60,7 @@ By submitting an access request on Hugging Face, downloading, or using the **GW3
 3. 数据集发布方保留对每份访问申请进行审核批准或拒绝的权利；若发现使用方违反本协议任何条款，发布方有权随时在 Hugging Face 撤销其访问权限并要求立即删除本地留存的数据副本。
 
 1. When submitting a gated access request on Hugging Face, the User must provide truthful information in the request form, including **full name, academic/research/conservation institution, official institutional email address**, and a **concise statement of intended research purpose**. Anonymous requests or applications with unverifiable affiliations may be declined.
-2. **Post-Publication Approval Schedule:** Access requests will be reviewed and approved **only after the associated WallTopoCD manuscript is formally published**. Any access request submitted prior to formal publication will **not** be approved.
+2. **Post-Publication Approval Schedule:** Access requests will be reviewed and approved **only after the associated GWTraceCD manuscript is formally published**. Any access request submitted prior to formal publication will **not** be approved.
 3. The Dataset curators reserve the right to approve or decline any application and to **revoke access on Hugging Face at any time** if a violation of this Agreement is identified, in which case the User must promptly delete all local copies of the Dataset.
 
 ---
@@ -68,10 +68,10 @@ By submitting an access request on Hugging Face, downloading, or using the **GW3
 ### 第五条 署名与引用义务
 ### Article 5. Attribution and Citation
 
-1. 凡基于本数据集产出的学术论文、学位论文、技术报告、开源基准或学术演示，均须明确注明数据来源为 **GW3633** 与/或 **KH23**，并引用本项目官方数据集页面（<https://huggingface.co/datasets/TanWeiJie123/GW3633-KH23>，DOI: `10.57967/hf/12488`）、代码仓库（<https://github.com/Greatwallmaker/WallTopoCD>）以及后续正式发表的关联学术文献。
+1. 凡基于本数据集产出的学术论文、学位论文、技术报告、开源基准或学术演示，均须明确注明数据来源为 **GW3633** 与/或 **KH23**，并引用本项目官方数据集页面（<https://huggingface.co/datasets/TanWeiJie123/GW3633-KH23>，DOI: `10.57967/hf/12488`）、代码仓库（<https://github.com/Greatwallmaker/GWTraceCD>）以及后续正式发表的关联学术文献。
 2. 如使用方基于本数据集衍生出新的非商业学术标注或评测工具，建议遵循相同的 `CC BY-NC-SA 4.0` 共享原则，且不得二次分发原始影像。
 
-1. Any scholarly publication, thesis, technical report, open-source benchmark, or presentation utilizing the Dataset must explicitly acknowledge **GW3633** and/or **KH23** and cite the official dataset repository (<https://huggingface.co/datasets/TanWeiJie123/GW3633-KH23>, DOI: `10.57967/hf/12488`), code repository (<https://github.com/Greatwallmaker/WallTopoCD>), and associated scholarly publication once publicly available.
+1. Any scholarly publication, thesis, technical report, open-source benchmark, or presentation utilizing the Dataset must explicitly acknowledge **GW3633** and/or **KH23** and cite the official dataset repository (<https://huggingface.co/datasets/TanWeiJie123/GW3633-KH23>, DOI: `10.57967/hf/12488`), code repository (<https://github.com/Greatwallmaker/GWTraceCD>), and associated scholarly publication once publicly available.
 2. Any non-commercial academic annotations or evaluation benchmarks derived from the Dataset should be shared under compatible `CC BY-NC-SA 4.0` terms without redistributing the original imagery.
 
 ---

@@ -1,7 +1,7 @@
 """Stage-3 Supervised Few-Shot High-Recall Fine-Tuning & Evaluation on KH23 Curated Benchmark.
 
 STRICT ZERO-LEAKAGE PROTOCOL:
-  - Initializes directly from the GW3633-locked WallTopoCD checkpoint (`v3_full/best.pt`).
+  - Initializes directly from the GW3633-locked GWTraceCD checkpoint (`v3_full/best.pt`).
   - Fine-tunes ONLY on the 9 isolated calibration corridors (`KH-Train9`: 01, 08, 09, 10, 12,
     13, 17, 26, 32 — 52 real hand-annotated GT change instances + merged dual-epoch wall masks),
     which absorb 100% of corridors whose modern imagery overlapped GW3633 Train plus the
@@ -39,15 +39,15 @@ from torch.utils.data import DataLoader, Dataset
 Image.MAX_IMAGE_PIXELS = None
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from walltopocd.utils.kh_infer import (
+from gwtracecd.utils.kh_infer import (
     build_valid_mask,
     cdf_match_gray,
     infer_single_site,
     prepare_pair,
     read_site_images,
 )
-from walltopocd.models import WallTopoCD, WallTopoCriterion
-from walltopocd.utils.kh_cross_sensor import (
+from gwtracecd.models import GWTraceCD, GWTraceCriterion
+from gwtracecd.utils.kh_cross_sensor import (
     CrossSensorGWDataset,
     ModelEMA,
     evaluate,
@@ -639,7 +639,7 @@ def main():
     ap.add_argument("--gt_root", default="", help="Optional separate KH23 ground-truth root (defaults to --data_root).")
     ap.add_argument("--cache_dir", default="./caches/gw3633", help="GW3633 memmap cache directory for cross-sensor replay.")
     ap.add_argument("--init_ckpt", required=True, help="Path to GW3633 pretrained checkpoint (best.pt).")
-    ap.add_argument("--backbone_dir", default=None, help="Optional path to DINOv3 ViT-L/16 (SAT-493M) weights (overrides WALLTOPOCD_DINOV3_SAT_DIR).")
+    ap.add_argument("--backbone_dir", default=None, help="Optional path to DINOv3 ViT-L/16 (SAT-493M) weights (overrides GWTRACECD_DINOV3_SAT_DIR).")
     ap.add_argument("--out_dir", default="./outputs/kh23_stage3", help="Output directory for checkpoints, probability maps, and metrics.")
     ap.add_argument("--epochs", type=int, default=12)
     ap.add_argument("--micro_batch", type=int, default=2)
@@ -674,13 +674,13 @@ def main():
           f"Eval14={len(eval_sites)} held-out evaluation corridors ({n_ev} events)", flush=True)
 
     dino_dir, hf_dir = resolve_dinov3_and_hfdeps(args.backbone_dir)
-    model = WallTopoCD(
+    model = GWTraceCD(
         dinov3_dir=dino_dir, hfdeps_dir=hf_dir,
         use_ab_labels=True, unfreeze_last_n=6, dino_img_size=512, bsc_radius=2,
     ).cuda()
     ck0 = torch.load(args.init_ckpt, map_location="cuda", weights_only=False)
     model.load_state_dict(ck0["model"])
-    print(f"[KH23] Loaded GW3633 WallTopoCD init from {args.init_ckpt}", flush=True)
+    print(f"[KH23] Loaded GW3633 GWTraceCD init from {args.init_ckpt}", flush=True)
 
     # 1. Run Zero-Shot (S1) inference under identical protocol + Dual-View max fusion
     s1_dir_direct = out_dir / "preds_S1_zeroshot_direct_05x"
@@ -691,7 +691,7 @@ def main():
     build_dualview_maps(s1_dir_direct, s1_dir_pan, s1_dir_dual, infer_sites)
     torch.cuda.empty_cache()
 
-    # 2. Stage-3 Supervised High-Recall Fine-Tuning on KH-Train9 (directly from GW3633 WallTopoCD)
+    # 2. Stage-3 Supervised High-Recall Fine-Tuning on KH-Train9 (directly from GW3633 GWTraceCD)
     best_pt = out_dir / "best.pt"
     history = []
     if not (args.skip_train and best_pt.exists()):
@@ -719,7 +719,7 @@ def main():
 
         sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_lambda)
         ema = ModelEMA(model, decay=0.990)
-        criterion = WallTopoCriterion(
+        criterion = GWTraceCriterion(
             use_ab_labels=True, use_cldice=True, pos_weight=args.pos_weight,
             wall_hard_weight=2.0, border_weight=1.5, cldice_weight=0.08, cldice_iters=3, use_ori_loss=True,
         ).cuda()
