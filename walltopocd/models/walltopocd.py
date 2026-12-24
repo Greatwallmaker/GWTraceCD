@@ -746,6 +746,8 @@ class WallTopoCD(nn.Module):
             ("layer",),
             ("layers",),
             ("blocks",),
+            ("model", "layer"),
+            ("model", "layers"),
             ("encoder", "layer"),
             ("encoder", "layers"),
             ("backbone", "layers"),
